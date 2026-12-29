@@ -1294,6 +1294,18 @@ body:not(.noche) h1 { text-shadow:3px 3px 0 #22e8ff !important; }
 #modal .lector .lector-cd { left:25px; bottom:0; width:170px; height:170px; }
 #modal .lector .lector-cd::after { inset:66px; border-width:6px; }
 #modal .lector .lector-ranura { left:5px; width:210px; height:8px; }
+/* una sola letra en cajas, fichas y edición (los rótulos siguen en Monoton) */
+body, body *:not(h1):not(h1 *):not(#modalTitulo), body input::placeholder, body textarea::placeholder {
+  font-family:'Righteous', sans-serif !important; font-style:normal !important; }
+/* capítulos */
+.capitulos { display:flex; align-items:center; gap:8px; }
+#modal .capitulos input { width:0; flex:1; min-width:0; margin:0; }
+#modal .capitulos button { width:auto; flex:none; margin:0; }
+/* capítulos: mismo alto que los demás campos */
+#modal .modal-body .capitulos input { box-sizing:border-box; height:50px; padding:11px 16px; font-size:18px; border-radius:16px !important; margin:6px 0 0; }
+#modal .modal-body .capitulos button { height:50px; padding:0 18px; margin:6px 0 0; }
+/* abandonados: la caja en blanco y negro, también si es favorita */
+.libro.es-abandonado, .libro.es-abandonado:hover { filter:grayscale(1) brightness(.75) !important; }
 </style>
 </head>
 
@@ -1392,6 +1404,7 @@ body:not(.noche) h1 { text-shadow:3px 3px 0 #22e8ff !important; }
                 <option>Pendiente</option>
                 <option>Viendo</option>
                 <option>Visto</option>
+                <option>Abandonado</option>
             </select>
         </div>
         <div class="modal-sidebar">
@@ -1424,7 +1437,15 @@ body:not(.noche) h1 { text-shadow:3px 3px 0 #22e8ff !important; }
                 <option>Pendiente</option>
                 <option>Viendo</option>
                 <option selected>Visto</option>
+                <option>Abandonado</option>
             </select>
+            <label for="modalVistos">Capítulos vistos / totales:</label>
+            <div class="capitulos">
+                <input type="number" id="modalVistos" min="0" inputmode="numeric" aria-label="Capítulos vistos">
+                <span>/</span>
+                <input type="number" id="modalCapitulos" min="0" inputmode="numeric" aria-label="Capítulos totales">
+                <button type="button" id="masCapitulo">+1</button>
+            </div>
 
             <label>Color:</label>
 
@@ -1834,7 +1855,7 @@ function abrirAjustes() {
 }
 
 async function consultarAniList(texto, cuantos) {
-    const query = `query($s:String,$n:Int){Page(perPage:$n){media(search:$s,type:ANIME){title{romaji english} startDate{year} coverImage{large} studios(isMain:true){nodes{name}}}}}`;
+    const query = `query($s:String,$n:Int){Page(perPage:$n){media(search:$s,type:ANIME){title{romaji english} startDate{year} coverImage{large} episodes genres studios(isMain:true){nodes{name}}}}}`;
     const resp = await fetch("https://graphql.anilist.co", {
         method: "POST",
         headers: { "Content-Type": "application/json", "Accept": "application/json" },
@@ -1851,6 +1872,8 @@ async function consultarAniList(texto, cuantos) {
         title: m.title.english || m.title.romaji,
         authors: m.studios.nodes.map(e => e.name),
         publishedDate: String(m.startDate.year || ""),
+        episodios: m.episodes || 0,
+        generos: m.genres || [],
         imageLinks: { thumbnail: m.coverImage.large }
     } }));
 }
@@ -1909,6 +1932,7 @@ function ordenarBaldas(a, b) {
 }
 
 function guardar() {
+    libros.forEach(l => { if (l.estado === "Visto" && l.capitulos) l.capitulosVistos = l.capitulos; });
     // Un pendiente que pasa a visto recibe el año actual, se cambie desde donde se cambie
     libros.forEach(libro => {
         if (libro.estado === "Pendiente") libro.eraPendiente = true;
@@ -1936,12 +1960,42 @@ function guardar() {
 }
 
 // Rellena los campos que falten para que un anime incompleto no rompa la vista
+// 🎞️ CAPÍTULOS
+const GENEROS = { Action: "Acción", Adventure: "Aventura", Comedy: "Comedia", Fantasy: "Fantasía", Horror: "Terror",
+    "Mahou Shoujo": "Magical girl", Music: "Música", Mystery: "Misterio", Psychological: "Psicológico",
+    "Sci-Fi": "Ciencia ficción", "Slice of Life": "Recuentos de la vida", Sports: "Deportes", Supernatural: "Sobrenatural" };
+const numeroCap = id => Math.max(0, parseInt(document.getElementById(id).value, 10) || 0);
+function ponerCapitulos(vistos, total) {
+    document.getElementById("modalVistos").value = vistos || "";
+    document.getElementById("modalCapitulos").value = total || "";
+    completarSiVisto();
+}
+function completarSiVisto() {
+    const total = numeroCap("modalCapitulos");
+    if (total && document.getElementById("modalEstado").value === "Visto") document.getElementById("modalVistos").value = total;
+}
+function leerCapitulos() {
+    completarSiVisto();
+    return { capitulosVistos: numeroCap("modalVistos"), capitulos: numeroCap("modalCapitulos") };
+}
+document.addEventListener("change", e => {
+    if (e.target.id === "modalEstado" || e.target.id === "modalCapitulos") completarSiVisto();
+});
+document.addEventListener("click", e => {
+    if (e.target.id !== "masCapitulo") return;
+    const estado = document.getElementById("modalEstado");
+    const total = numeroCap("modalCapitulos");
+    const vistos = total ? Math.min(total, numeroCap("modalVistos") + 1) : numeroCap("modalVistos") + 1;
+    document.getElementById("modalVistos").value = vistos;
+    estado.value = total && vistos === total ? "Visto" : "Viendo";
+});
+
 function normalizarLibro(libro) {
     libro.titulo = String(libro.titulo ?? "");
     libro.autor = String(libro.autor ?? "");
     libro.anio = String(libro.anio ?? "");
     if (typeof libro.color !== "string") libro.color = "#c2187a";
-    if (!["Pendiente", "Viendo", "Visto"].includes(libro.estado)) libro.estado = "Visto";
+    if (!["Pendiente", "Viendo", "Visto", "Abandonado"].includes(libro.estado)) libro.estado = "Visto";
     // Admite las copias antiguas, con una sola etiqueta
     const lista = Array.isArray(libro.etiquetas) ? libro.etiquetas : [libro.etiqueta];
     libro.etiquetas = [...new Set(lista.map(e => String(e ?? "").trim()).filter(Boolean))];
@@ -2735,6 +2789,12 @@ function crearSugerencia(item) {
     fila.onclick = () => {
         document.getElementById("modalTituloInput").value = info.title || "";
         document.getElementById("modalAutor").value = autor;
+        if (info.episodios) {
+            document.getElementById("modalCapitulos").value = info.episodios;
+            completarSiVisto();
+        }
+        const generos = (info.generos || []).slice(0, 3).map(g => GENEROS[g] || g);
+        if (generos.length) ponerEtiquetas([...new Set([...borrador.etiquetas, ...generos])]);
         // Una imagen subida por ti no se reemplaza
         if (!borrador.caratula?.startsWith("data:")) {
             borrador.caratula = portada || null;
@@ -3466,6 +3526,7 @@ function renderizar() {
 
                 const div = document.createElement("div");
                 div.className = "libro";
+                if (libro.estado === "Abandonado") div.classList.add("es-abandonado");
                 if (libro.favorito) div.classList.add("es-favorito");
 
                 div.style.background = libro.color;
@@ -3669,6 +3730,7 @@ function agregarLibro() {
     document.getElementById("modalNotas").value = "";
     document.getElementById("modalNotas2").value = "";
     document.getElementById("modalEstado").value = "Visto";
+    ponerCapitulos(0, 0);
     ponerEtiquetas([]);
 
     ColorManager.reset(true);
@@ -3931,6 +3993,7 @@ function abrirModal(index) {
     document.getElementById("modalNotas").value = libro.notas || "";
     document.getElementById("modalNotas2").value = libro.notas2 || "";
     document.getElementById("modalEstado").value = libro.estado || "Visto";
+    ponerCapitulos(libro.capitulosVistos, libro.capitulos);
     ponerEtiquetas(libro.etiquetas);
 
     ColorManager.set(libro.color);
@@ -3979,6 +4042,7 @@ function guardarCambios() {
             notas2: document.getElementById("modalNotas2").value,
             animo: borrador.animo || "",
             estado: document.getElementById("modalEstado").value,
+            ...leerCapitulos(),
             etiquetas: [...borrador.etiquetas],
             caratula: borrador.caratula,
             // Si ya se eligió o quitó a mano en el modal, no la busques otra vez sola
@@ -4009,6 +4073,7 @@ function guardarCambios() {
 
         libro.valoracion = borrador.valoracion;
         libro.estado = document.getElementById("modalEstado").value;
+        Object.assign(libro, leerCapitulos());
 
         // Al poner etiquetas nuevas, el anime adopta sus reglas
         const nuevas = borrador.etiquetas.filter(e => !libro.etiquetas.includes(e));
