@@ -1,0 +1,4592 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0b0718">
+<link rel="icon" href="icono-192.png">
+<link rel="apple-touch-icon" href="icono-180.png">
+<title>Mi Videoclub de Anime</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Pacifico&display=swap" rel="stylesheet">
+
+<style>
+body {
+    font-family: 'Patrick Hand', cursive;
+    background: linear-gradient(to bottom, #f1edff, #d9d0f5);
+    font-size: 20px;
+    text-align: center;
+    margin: 0;
+    color: #221a3a;
+}
+
+h1 {
+    font-family: 'Patrick Hand', cursive;
+    font-size: 42px;
+    letter-spacing: 1px;
+    color: #2b1655;
+    margin-top: 20px;
+}
+
+h4 {
+    font-family: 'Patrick Hand', cursive;
+    font-size: 20px;
+    letter-spacing: 1px;
+    color: #2b1655;
+    margin-top: 20px;
+}
+
+    .acciones-flotantes {
+        position: fixed;
+        bottom: 20px;
+        right: 20px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+        .acciones-flotantes button {
+            border-radius: 50px;
+            padding: 12px 16px;
+            box-shadow: 0 5px 10px rgba(0,0,0,0.3);
+        }
+
+/* FORMULARIO AÑADIR LIBRO */
+.formulario {
+    margin: 20px 30px 5px 30px;
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+}
+
+.formulario input {
+    padding: 10px 15px;
+    border-radius: 20px;
+    border: 1px solid #ccc;
+    outline: none;
+    transition: 0.2s;
+    width: 200px;
+}
+
+.formulario input:focus {
+    border-color: #c2187a;
+    box-shadow: 0 0 5px rgba(139,90,43,0.5);
+}
+
+/* SWITCH FAVORITO */
+
+.switch-favorito {
+    display: flex;
+    justify-content: flex-start;
+    align-items: center;
+    gap: 10px;
+    margin-top: 10px;
+    margin-bottom: 10px;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+/* SWITCH BASE */
+.switch {
+    position: relative;
+    display: inline-block;
+    width: 44px;
+    height: 24px;
+}
+
+/* ocultar checkbox real */
+.switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+/* slider */
+.slider {
+    position: absolute;
+    cursor: pointer;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background-color: #ccc;
+    transition: 0.3s;
+    border-radius: 34px;
+}
+
+/* círculo */
+.slider:before {
+    position: absolute;
+    content: "";
+    height: 18px;
+    width: 18px;
+    left: 3px;
+    bottom: 3px;
+    background-color: white;
+    transition: 0.3s;
+    border-radius: 50%;
+}
+
+/* activo */
+.switch input:checked + .slider {
+    background-color: #c2187a;
+}
+
+.switch input:checked + .slider:before {
+    transform: translateX(20px);
+}
+
+/* FILTRO */
+.filtro-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.filtro-container label {
+    display: flex;
+    align-items: center;
+    font-size: 14px;
+    color: #2b1655;
+    cursor: pointer;
+    gap: 6px;
+}
+
+.filtro-container input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    accent-color: #c2187a;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+#filtro {
+    padding: 10px 15px;
+    border-radius: 20px;
+    border: 1px solid #ccc;
+    outline: none;
+    width: 200px;
+}
+
+#filtro:focus {
+    border-color: #c2187a;
+    box-shadow: 0 0 5px rgba(139,90,43,0.5);
+}
+
+/* BOTONES UNIFICADOS */
+button {
+    padding: 10px 15px;
+    border-radius: 20px;
+    border: none;
+    background: #c2187a;
+    color: white;
+    cursor: pointer;
+    transition: 0.2s;
+    font-size: 14px;
+}
+
+button:hover {
+    background: #97125f;
+}
+
+/* ESTANTERÍA */
+.estanteria {
+    width: 85%;
+    margin: auto;
+    background: linear-gradient(145deg, #241b4d, #17112f);
+    padding: 25px;
+    border-radius: 15px;
+    box-shadow: inset 0 0 20px rgba(0,0,0,0.3);
+}
+
+/* BALDAS */
+.balda {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 12px;
+    margin: 20px 0;
+    padding: 15px;
+    background: linear-gradient(to bottom, #34276b, #c2187a);
+    border-radius: 8px;
+    box-shadow: inset 0 -5px 10px rgba(0,0,0,0.3);
+}
+
+/* TÍTULOS DE BALDA */
+h2 {
+    text-align: left;
+    margin-left: 10%;
+    color: #2b1655;
+    text-shadow: 1px 1px 2px rgba(0,0,0,0.2);
+}
+
+/* LIBROS */
+.libro {
+    min-width: 30px;
+    max-width: 100px;
+    height: 140px;
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    writing-mode: vertical-rl;
+    font-family: 'Playfair Display', serif;
+    font-size: 15px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    padding: 5px;
+    box-shadow: 
+        inset -5px 0 rgba(0,0,0,0.2),
+        3px 3px 6px rgba(0,0,0,0.4);
+    position: relative;
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.libro.dragging {
+    opacity: 0.6;
+    transform: scale(1.1);
+    z-index: 1000;
+}
+
+.libro.over-before {
+    transform: translateX(10px);
+}
+
+.libro.over-after {
+    transform: translateX(-10px);
+}
+
+.libro.over-cross-anio {
+    outline: 2px dashed #f4c430;
+    outline-offset: 3px;
+}
+
+.libro .portada-img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 6px;
+}
+
+.libro.con-portada {
+    writing-mode: horizontal-tb;
+}
+
+@keyframes pulso-portada {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.5; }
+}
+
+.libro.buscando-portada {
+    animation: pulso-portada 1.2s ease-in-out infinite;
+}
+
+.libro:hover {
+    transform: translateY(-8px) scale(1.05);
+    box-shadow: 
+        inset -5px 0 rgba(0,0,0,0.2),
+        6px 10px 15px rgba(0,0,0,0.5);
+}
+
+.libro.favorito {
+    position: relative;
+
+    border: 1px solid rgba(255, 215, 0, 0.6);
+
+    box-shadow:
+        0 0 10px rgba(255, 215, 0, 0.55),
+        0 0 22px rgba(255, 215, 0, 0.35),
+        0 0 35px rgba(255, 215, 0, 0.20),
+        inset -5px 0 rgba(0,0,0,0.2),
+        3px 3px 6px rgba(0,0,0,0.4);
+}
+
+/* Tooltip de valoración */
+.libro .tooltip {
+    position: absolute;
+    bottom: 105%; /* justo encima del anime */
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(0,0,0,0.8);
+    color: #fff;
+    padding: 4px 8px;
+    border-radius: 6px;
+    font-size: 14px;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
+    z-index: 10;
+    display: flex;
+    justify-content: center;
+    gap: 2px;
+}
+
+.libro:hover .tooltip {
+    opacity: 1;
+}
+
+/* MODAL */
+.modal {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.6);
+    backdrop-filter: blur(4px);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+}
+
+.modal.activo {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.modal-content {
+    background: #fffaf3;
+    padding: 25px;
+    border-radius: 20px;
+    width: 480px;
+    max-width: 92%;
+    max-height: 85vh;
+    text-align: left;
+    box-shadow: 0 15px 35px rgba(0,0,0,0.4);
+    transform: translateY(30px) scale(0.95);
+    transition: all 0.3s ease;
+    display: flex;
+    flex-direction: row;
+    gap: 20px;
+    overflow: hidden;
+}
+
+.modal.activo .modal-content {
+    transform: translateY(0) scale(1);
+}
+
+.modal-body {
+    flex: 1;
+    min-width: 0;
+    overflow-y: auto;
+    padding-right: 8px;
+}
+
+.modal-sidebar {
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 12px;
+    padding-left: 18px;
+    border-left: 1px solid #ddd;
+}
+
+.modal-sidebar button {
+    white-space: nowrap;
+}
+
+@media (max-width: 560px) {
+    .modal-content {
+        flex-direction: column;
+        width: 320px;
+        max-height: 92vh;
+    }
+
+    .modal-sidebar {
+        flex-direction: row;
+        justify-content: center;
+        border-left: none;
+        border-top: 1px solid #ddd;
+        padding-left: 0;
+        padding-top: 15px;
+    }
+}
+
+.modal-content input[type="text"] {
+    width: 100%;
+    margin-top: 5px;
+    margin-bottom: 10px;
+    padding: 10px;
+    border-radius: 12px;
+    border: 1px solid #ccc;
+    box-sizing: border-box;
+    transition: 0.2s;
+}
+
+.modal-content input[type="text"]:focus {
+    border-color: #c2187a;
+    box-shadow: 0 0 6px rgba(139,90,43,0.4);
+}
+
+.modal-content label {
+    font-size: 14px;
+    font-weight: bold;
+}
+
+#favorito {
+    margin-left: 10px;
+    transform: scale(1.2);
+}
+
+#modalNotas {
+    width: 100%;
+    min-height: 140px;
+    margin-top: 5px;
+    margin-bottom: 10px;
+    padding: 10px;
+    border-radius: 12px;
+    border: 1px solid #ccc;
+    resize: vertical;
+    font-family: inherit;
+    font-size: 14px;
+    box-sizing: border-box;
+    transition: 0.2s;
+}
+
+#modalNotas:focus {
+    border-color: #c2187a;
+    box-shadow: 0 0 6px rgba(139,90,43,0.4);
+    outline: none;
+}
+
+/* PORTADA DESPLEGABLE */
+.portada-desplegable {
+    margin-top: 15px;
+    border: 1px solid #ddd;
+    border-radius: 12px;
+    padding: 10px 12px;
+}
+
+.portada-desplegable summary {
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: bold;
+    color: #2b1655;
+    list-style: none;
+}
+
+.portada-desplegable summary::-webkit-details-marker {
+    display: none;
+}
+
+.portada-desplegable summary::before {
+    content: "▶";
+    display: inline-block;
+    font-size: 11px;
+    margin-right: 8px;
+    transition: transform 0.2s;
+}
+
+.portada-desplegable[open] summary::before {
+    transform: rotate(90deg);
+}
+
+/* PALETA */
+.paleta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 10px;
+    margin-bottom: 10px;
+}
+
+.color-opcion {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    cursor: pointer;
+    border: 2px solid transparent;
+    flex: 0 0 auto;
+    transition: 0.2s;
+}
+
+.color-opcion:hover {
+    transform: scale(1.2);
+}
+
+.color-opcion.seleccionado {
+    border: 2px solid #333;
+    transform: scale(1.2);
+}
+
+/* ESTRELLAS MODAL */
+#estrellas {
+    display: flex;
+    gap: 5px;
+    margin-top: 5px;
+    flex-direction: row;
+}
+
+.estrella {
+    font-size: 22px;
+    cursor: pointer;
+    color: #f4c430; /* dorado */
+    transition: transform 0.15s;
+}
+
+.estrella:hover {
+    transform: scale(1.2);
+}
+
+/* ESTADÍSTICAS */
+.estadisticas {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+    margin: 20px auto 25px;
+    width: 85%;
+}
+
+.estadistica {
+    flex: 1;
+    max-width: 220px;
+    background: #fffaf3;
+    border-radius: 15px;
+    padding: 15px 10px;
+    box-shadow: 0 5px 12px rgba(0,0,0,0.15);
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+.estadistica-icono {
+    font-size: 25px;
+    margin-bottom: 3px;
+}
+
+.estadistica-numero {
+    font-size: 28px;
+    font-weight: bold;
+    color: #2b1655;
+}
+
+.estadistica-texto {
+    font-size: 15px;
+    color: #97125f;
+}
+
+@media (max-width: 700px) {
+    .estadisticas {
+        gap: 8px;
+    }
+
+    .estadistica {
+        padding: 12px 5px;
+    }
+
+    .estadistica-numero {
+        font-size: 22px;
+    }
+
+    .estadistica-texto {
+        font-size: 12px;
+    }
+}
+
+/* MEJORAS */
+.modal { z-index: 100; visibility: hidden; }
+.modal.activo { visibility: visible; }
+.filtro-container { flex-wrap: wrap; }
+.filtro-container select, #modalEstado {
+    font-family: inherit;
+    font-size: 14px;
+    padding: 9px 12px;
+    border-radius: 20px;
+    border: 1px solid #ccc;
+    background: white;
+    color: #221a3a;
+}
+#modalEstado { display: block; margin: 5px 0 10px; }
+.libro:focus-visible { outline: 3px solid #f4c430; outline-offset: 3px; }
+
+@media (max-width: 600px) {
+    .estanteria { width: 100%; box-sizing: border-box; padding: 12px; border-radius: 0; }
+    .estadisticas { width: auto; padding: 0 8px; }
+    .balda { padding: 10px; }
+    .acciones-flotantes {
+        position: static;
+        flex-direction: row;
+        flex-wrap: wrap;
+        justify-content: center;
+        padding: 20px 10px;
+    }
+}
+
+/* SELECCIÓN MÚLTIPLE */
+.libro.marcado { outline: 4px solid #2f7ed8; outline-offset: 3px; transform: translateY(-8px); }
+#barraSeleccion {
+    position: sticky; top: 8px; z-index: 50;
+    width: max-content; max-width: 92%; margin: 0 auto 15px;
+    display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px;
+    background: #fffaf3; border-radius: 30px; padding: 8px 16px;
+    box-shadow: 0 5px 12px rgba(0,0,0,0.3);
+}
+#barraSeleccion[hidden] { display: none; }
+#modalLote select {
+    display: block; width: 100%; margin: 5px 0 10px; padding: 9px 12px;
+    border-radius: 12px; border: 1px solid #ccc; font-family: inherit;
+}
+
+/* FILTROS DENTRO DE LA ESTANTERÍA */
+.panel-filtros .filtro-container { margin-bottom: 0; }
+
+/* TODOS LOS LIBROS DEL MISMO TAMAÑO */
+.libro { width: 90px; min-width: 90px; max-width: 90px; height: 150px; flex-shrink: 0; overflow-wrap: anywhere; }
+
+/* ESTILO SENCILLO: estantería original con baldas */
+.panel-filtros .filtro-container label { color: #fffaf3; }
+.estanteria h2 { color: #fffaf3; }
+.balda {
+    gap: 30px 10px;
+    padding: 14px 15px 16px;
+    /* una balda bajo cada fila de animes */
+    background:
+        repeating-linear-gradient(to bottom,
+            transparent 0 164px,
+            #d3a06f 164px 168px,
+            #17112f 168px 180px),
+        #c2187a;
+}
+.balda .libro { box-sizing: border-box; border-radius: 2px; }
+.balda .libro .portada-img { border-radius: 2px; }
+
+/* Las filas llenas ocupan todo el ancho de la balda */
+.balda { display: grid; grid-template-columns: repeat(auto-fill, 90px); justify-content: space-between; }
+
+/* CARRUSEL DE FAVORITOS */
+#carrusel .modal-content { display: block; width: 560px; box-sizing: border-box; text-align: center; overflow-y: auto; }
+.carrusel-fila { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+#carruselPortada {
+    width: 180px; height: 270px; flex-shrink: 0; box-sizing: border-box; padding: 16px;
+    display: flex; align-items: center; justify-content: center; overflow: hidden;
+    font-family: 'Playfair Display', serif; font-size: 22px; border-radius: 3px;
+    box-shadow: inset -8px 0 rgba(0,0,0,0.2), 0 0 25px rgba(255,215,0,0.55);
+}
+#carruselPortada.con-imagen { padding: 0; }
+#carruselPortada img { width: 100%; height: 100%; object-fit: cover; }
+#carruselNotas { max-height: 90px; overflow-y: auto; white-space: pre-wrap; font-size: 16px; }
+
+/* ANIMACIONES */
+button { transition: transform 0.2s cubic-bezier(.34,1.8,.64,1), background 0.2s; }
+button:hover { transform: translateY(-2px) scale(1.05); }
+button:active { transform: scale(0.9); }
+.balda .libro { transition: transform 0.3s cubic-bezier(.34,1.8,.64,1), box-shadow 0.25s; }
+.balda .libro:hover { transform: translateY(-10px) rotate(-2deg) scale(1.05); }
+.balda .libro:active { transform: translateY(-2px) scale(0.95); }
+.balda .libro.marcado { transform: translateY(-8px); }
+.estadistica { transition: transform 0.25s cubic-bezier(.34,1.8,.64,1); }
+.estadistica:hover { transform: translateY(-4px); }
+.modal .modal-content { transition: transform 0.4s cubic-bezier(.34,1.56,.64,1); }
+.entrando .balda .libro { animation: caer 0.5s cubic-bezier(.34,1.56,.64,1) backwards; }
+.entrando .balda .libro:nth-child(8n+2) { animation-delay: 0.05s; }
+.entrando .balda .libro:nth-child(8n+3) { animation-delay: 0.1s; }
+.entrando .balda .libro:nth-child(8n+4) { animation-delay: 0.15s; }
+.entrando .balda .libro:nth-child(8n+5) { animation-delay: 0.2s; }
+.entrando .balda .libro:nth-child(8n+6) { animation-delay: 0.25s; }
+.entrando .balda .libro:nth-child(8n+7) { animation-delay: 0.3s; }
+.entrando .balda .libro:nth-child(8n) { animation-delay: 0.35s; }
+@keyframes caer { from { opacity: 0; transform: translateY(-30px) scale(0.8); } }
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition-duration: 0.01ms !important; }
+}
+/* El panel y sus campos se desvanecen a la vez */
+.modal { transition: opacity 0.25s ease, visibility 0.25s; }
+.modal input, .modal textarea, .modal select { transition: border-color 0.2s, box-shadow 0.2s; }
+.modal .slider { transition: background-color 0.3s; }
+.modal .slider:before { transition: transform 0.3s; }
+.modal .color-opcion { transition: transform 0.2s; }
+
+/* BOTONES PRINCIPALES */
+.formulario { flex-direction: column; align-items: center; gap: 14px; margin: 24px 20px 10px; }
+.formulario button { font-family: 'Patrick Hand', cursive; border-radius: 40px; }
+#btnAgregar {
+    display: flex; align-items: center; gap: 12px;
+    padding: 12px 34px 12px 14px;
+    font-size: 24px;
+    background: linear-gradient(to bottom, #b07a4a, #c2187a);
+    box-shadow: 0 5px 0 #17112f, 0 10px 18px rgba(90,56,32,0.3);
+}
+#btnAgregar:hover { background: linear-gradient(to bottom, #bd8755, #966332); }
+#btnAgregar:active { transform: translateY(4px) scale(0.98); box-shadow: 0 1px 0 #17112f, 0 3px 6px rgba(90,56,32,0.3); }
+#btnAgregar .mas {
+    display: grid; place-items: center; width: 34px; height: 34px;
+    border-radius: 50%; background: #fffaf3; color: #c2187a;
+    font-size: 22px; font-weight: bold; transition: transform 0.3s;
+}
+#btnAgregar:hover .mas { transform: rotate(90deg); }
+
+/* TARJETAS PULSABLES, LISTA Y GRÁFICO */
+.estadistica { cursor: pointer; }
+.estadistica:focus-visible { outline: 3px solid #f4c430; }
+#info .modal-content { display: flex; flex-direction: column; gap: 10px; box-sizing: border-box; }
+#info h3 { margin: 0; text-align: center; }
+#infoCuerpo { overflow-y: auto; min-height: 0; }
+#infoCuerpo h4 { margin: 10px 0 4px; border-bottom: 2px solid #e3c4a0; }
+#infoCuerpo ul { margin: 0; padding-left: 22px; }
+.fila-grafico { display: flex; align-items: center; gap: 8px; margin: 5px 0; font-size: 16px; }
+.fila-grafico .etiqueta { width: 90px; text-align: right; }
+.fila-grafico .pista { flex: 1; height: 16px; background: #f1e4d0; }
+.fila-grafico .barra { height: 100%; background: #e8b93f; transform-origin: left; }
+.fila-grafico .cuenta { width: 28px; }
+/* Más aire en la lista y el gráfico */
+#info .modal-content { padding: 30px 34px; gap: 22px; }
+#infoCuerpo { padding-right: 8px; }
+#infoCuerpo h4 { margin: 28px 0 12px; padding-bottom: 6px; }
+#infoCuerpo h4:first-child { margin-top: 0; }
+#infoCuerpo li { margin: 7px 0; }
+.fila-grafico { margin: 12px 0; gap: 14px; }
+.fila-grafico:first-child { margin-top: 0; }
+#info button { align-self: center; min-width: 160px; flex-shrink: 0; margin-top: 4px; }
+
+/* PANEL DE CREAR Y EDITAR */
+#modal .modal-content, #modalLote .modal-content {
+    flex-direction: column; gap: 0; padding: 0; width: 500px; max-width: 92%; max-height: 90vh;
+    border: 4px solid #c2187a; border-radius: 26px;
+}
+#modal .modal-body, #modalLote .modal-body { padding: 0 30px 22px; min-height: 0; }
+#modalTitulo, #tituloLote {
+    position: sticky; top: 0; z-index: 2;
+    margin: 0 -30px 18px; padding: 16px; text-align: center; font-size: 28px; color: #fffaf3;
+    background: linear-gradient(to bottom, #34276b, #c2187a);
+}
+#modal .modal-body label, #modalLote label { display: block; margin-top: 14px; font-size: 18px; color: #97125f; }
+#modal .modal-body input[type="text"], #modalLote input[type="text"], #modal textarea, #modalEstado, #modalLote select {
+    width: 100%; box-sizing: border-box; margin: 6px 0 0; padding: 11px 16px;
+    font-family: 'Patrick Hand', cursive; font-size: 18px; color: #221a3a;
+    background: white; border: 2px solid #ead7bd; border-radius: 16px; outline: none;
+}
+#modal .modal-body input[type="text"]:focus, #modal textarea:focus, #modalEstado:focus, #modalLote input:focus, #modalLote select:focus {
+    border-color: #c2187a; box-shadow: 0 0 0 4px rgba(139,90,43,0.15);
+}
+#modal .switch-favorito { margin: 18px 0; font-size: 18px; justify-content: space-between; background: #fff1c2; padding: 10px 16px; border-radius: 16px; }
+#modal .switch-favorito label { margin: 0; }
+#modal .modal-body label.switch { display: inline-block; }
+#modal #estrellas { margin: 0; }
+#modal .estrella { font-size: 30px; }
+#colorPicker { width: 52px; height: 46px; border: none; background: none; padding: 0; cursor: pointer; }
+#modal #colorHex { margin: 0; }
+#modal .portada-desplegable { margin-top: 18px; border: 2px dashed #e3c4a0; border-radius: 16px; }
+#modal .modal-sidebar, #modalLote .modal-sidebar {
+    flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 14px;
+    padding: 16px; border: none; border-top: 2px solid #ead7bd;
+}
+
+/* BOTONES CON RELIEVE, COMO "AÑADIR LIBRO" */
+.modal-sidebar button, #info button, #btnPresentar, button[onclick="cerrarCarrusel()"] {
+    font-family: 'Patrick Hand', cursive; font-size: 20px; border-radius: 40px; padding: 9px 26px;
+    color: white; background: linear-gradient(to bottom, #b07a4a, #c2187a);
+    box-shadow: 0 5px 0 #17112f, 0 8px 14px rgba(90,56,32,0.3);
+    margin-bottom: 5px;
+}
+button[onclick^="cerrar"], #info button {
+    color: #97125f !important; background: linear-gradient(to bottom, #fffaf3, #f1e0c6) !important;
+    box-shadow: 0 5px 0 #c9a87f, 0 8px 14px rgba(90,56,32,0.2) !important;
+}
+button[onclick="borrarLibro()"] {
+    background: linear-gradient(to bottom, #c9685a, #a8453a) !important;
+    box-shadow: 0 5px 0 #762c24, 0 8px 14px rgba(90,56,32,0.25) !important;
+}
+.modal-sidebar button:active, #info button:active, #btnPresentar:active, button[onclick="cerrarCarrusel()"]:active {
+    transform: translateY(4px) scale(0.98); box-shadow: 0 1px 0 #17112f !important;
+}
+/* Sin barra de scroll en las ventanas (se sigue pudiendo desplazar) */
+.modal, .modal * { scrollbar-width: none; }
+.modal *::-webkit-scrollbar { display: none; }
+
+/* CARRUSEL TIPO ESCAPARATE */
+.portada-desplegable { box-sizing: border-box; }
+#carrusel .modal-content {
+    width: 620px; max-width: 94%; max-height: 94vh; padding: 24px; color: #fffaf3;
+    border: 4px solid #e8c15a; border-radius: 28px;
+    background: radial-gradient(circle at 50% 30%, #8a5a32, #4a2a14 55%, #2b180b);
+}
+#carrusel h3 { margin: 0 0 18px; font-size: 26px; color: #ffe9a8; }
+#carrusel .carrusel-fila { justify-content: center; gap: 12px; perspective: 800px; }
+#carruselPortada { box-shadow: inset -8px 0 rgba(0,0,0,0.2), 0 0 35px rgba(255,215,0,0.6), 0 18px 20px rgba(0,0,0,0.5); }
+.lateral {
+    width: 100px; height: 150px; flex-shrink: 1; min-width: 0; overflow: hidden; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; font-size: 15px; border-radius: 3px;
+    opacity: 0.5; filter: brightness(0.75); transform: rotateY(30deg); transition: opacity 0.3s, transform 0.3s;
+}
+#carruselSiguiente { transform: rotateY(-30deg); }
+.lateral:hover { opacity: 0.9; }
+.lateral img { width: 100%; height: 100%; object-fit: cover; }
+.peana { height: 10px; margin: 14px 20px 18px; border-radius: 3px; background: linear-gradient(#e3b27d, #c2187a); box-shadow: 0 8px 12px rgba(0,0,0,0.5); }
+#carrusel #carruselTitulo { margin: 0; color: #fffaf3; }
+#carruselEstrellas { color: #ffd166; font-size: 28px; display: flex; justify-content: center; gap: 4px; }
+#carruselNotas { background: rgba(255,250,243,0.12); border-radius: 14px; padding: 10px 16px; }
+#carruselNotas:empty { display: none; }
+#carruselPuntos { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+#carruselPuntos span { width: 10px; height: 10px; border-radius: 10px; background: rgba(255,250,243,0.35); cursor: pointer; transition: width 0.3s; }
+#carruselPuntos span.activo { width: 28px; background: #ffd166; }
+#carruselContador { margin: 8px 0 16px; font-size: 15px; opacity: 0.8; }
+#carrusel .flecha { flex-shrink: 0; width: 42px; height: 42px; padding: 0; border-radius: 50%; background: #fffaf3; color: #97125f; }
+
+@media (max-width: 560px) {
+    #carrusel .modal-content { padding: 18px 10px; }
+    #carruselPortada { width: 140px; height: 210px; }
+    .lateral { width: 44px; height: 90px; font-size: 0; }
+}
+
+/* AÑOS PLEGABLES Y AVISO SIN FAVORITOS */
+.plegable { cursor: pointer; user-select: none; }
+.plegable::after { content: " ▾"; font-size: 0.8em; opacity: 0.7; }
+.plegable.plegado::after { content: " ▸"; }
+#infoCuerpo ul[hidden] { display: none; }
+.vacio-icono { font-size: 56px; text-align: center; margin: 0 0 10px; }
+.vacio { text-align: center; margin: 8px 0; }
+
+/* AVISOS: DESHACER Y COPIA */
+.aviso {
+    position: fixed; left: 50%; transform: translateX(-50%); bottom: 20px; z-index: 90;
+    width: max-content; max-width: 92%; box-sizing: border-box;
+    display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 12px;
+    padding: 12px 20px; border-radius: 30px; font-size: 18px;
+    background: #fffaf3; border: 2px solid #c2187a; box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+}
+.aviso[hidden] { display: none; }
+.aviso button { font-family: 'Patrick Hand', cursive; font-size: 17px; border-radius: 30px; }
+#avisoCopia { bottom: auto; top: 12px; }
+
+/* PANEL DE AJUSTES */
+.ajuste { background: #fff1d8; border-radius: 18px; padding: 16px 18px; margin-bottom: 18px; text-align: center; }
+#infoCuerpo .ajuste h4 { margin: 0 0 8px; border: none; }
+.ajuste p { margin: 0 0 12px; font-size: 16px; }
+.ajuste p:empty { display: none; }
+.ajuste-fila { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-bottom: 8px; }
+#campoApiKey { width: 100%; box-sizing: border-box; padding: 11px 16px; border: 2px solid #ead7bd; border-radius: 16px; font-size: 16px; }
+.ajuste a { color: #c2187a; font-size: 15px; }
+#info button.principal { color: white !important; background: linear-gradient(to bottom, #b07a4a, #c2187a) !important; box-shadow: 0 5px 0 #17112f !important; min-width: 110px; }
+
+/* ICONOS Y BOTÓN DE AJUSTES */
+.icono { display: inline-block; width: 1.15em; height: 1.15em; vertical-align: -0.22em; }
+.icono svg { width: 100%; height: 100%; }
+.estadistica-icono .icono { width: 34px; height: 34px; color: #97125f; }
+h1 .icono { color: #97125f; }
+.acciones-flotantes button {
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    font-family: 'Patrick Hand', cursive; font-size: 20px; padding: 10px 26px; border-radius: 40px; color: white;
+    background: linear-gradient(to bottom, #b07a4a, #c2187a);
+    box-shadow: 0 5px 0 #17112f, 0 8px 14px rgba(90,56,32,0.3);
+}
+.acciones-flotantes button:active { transform: translateY(4px) scale(0.98); box-shadow: 0 1px 0 #17112f; }
+
+/* MEDIA ESTRELLA: el contorno con media estrella llena encima */
+.estrella, .simbolo { display: inline-block; position: relative; }
+.media::after { content: "★"; position: absolute; left: 0; top: 0; width: 50%; overflow: hidden; }
+/* La etiqueta se lee en horizontal, aunque el lomo vaya en vertical */
+.libro .tooltip { writing-mode: horizontal-tb; align-items: center; line-height: 1.2; }
+
+/* AUTOCOMPLETAR */
+.buscador-titulo { display: flex; align-items: center; gap: 10px; margin-top: 6px; }
+#modal .modal-body .buscador-titulo input { flex: 1; min-width: 0; margin: 0; }
+#btnAutocompletar { flex-shrink: 0; font-family: 'Patrick Hand', cursive; font-size: 17px; padding: 9px 18px; border-radius: 30px; box-shadow: 0 4px 0 #17112f; }
+#modal .sugerencia {
+    display: flex; align-items: center; gap: 12px; width: 100%; margin: 8px 0 0; padding: 8px 12px;
+    text-align: left; color: #221a3a; background: white; border: 2px solid #ead7bd; border-radius: 14px;
+}
+#modal .sugerencia:hover { border-color: #c2187a; background: #fff1d8; transform: none; }
+.sugerencia-portada { width: 40px; height: 58px; flex-shrink: 0; object-fit: cover; background: #e3c4a0; }
+.sugerencia-texto { display: flex; flex-direction: column; font-size: 15px; min-width: 0; }
+.sugerencia-aviso { margin: 10px 0 0; font-size: 16px; text-align: center; }
+
+/* BOTONES CON RELIEVE DENTRO DEL PANEL */
+#modal .relieve {
+    font-family: 'Patrick Hand', cursive; font-size: 18px; padding: 9px 20px; border-radius: 40px; color: white;
+    background: linear-gradient(to bottom, #b07a4a, #c2187a);
+    box-shadow: 0 5px 0 #17112f, 0 8px 14px rgba(90,56,32,0.3); margin: 0 0 5px;
+}
+#modal .relieve:active { transform: translateY(4px) scale(0.98); box-shadow: 0 1px 0 #17112f; }
+#modal .relieve.secundario { color: #97125f; background: linear-gradient(to bottom, #fffaf3, #f1e0c6); box-shadow: 0 5px 0 #c9a87f, 0 8px 14px rgba(90,56,32,0.2); }
+#modal .relieve[hidden] { display: none; }
+
+/* DESPLEGABLE DE PORTADA */
+#modal .portada-desplegable { background: #fff1d8; border: none; border-radius: 18px; padding: 14px 18px; }
+#modal .portada-desplegable summary { font-size: 18px; color: #97125f; }
+.portada-zona { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 24px; padding: 16px 0 6px; }
+.portada-marco {
+    width: 110px; height: 165px; flex-shrink: 0; overflow: hidden; border-radius: 3px;
+    display: flex; align-items: center; justify-content: center; text-align: center;
+    background: #fffaf3; box-shadow: inset -6px 0 rgba(0,0,0,0.08), 3px 4px 10px rgba(90,56,32,0.3);
+}
+#portadaPreview { width: 100%; height: 100%; object-fit: cover; }
+#portadaEstado { font-size: 15px; color: #c2187a; padding: 8px; }
+#portadaEstado:empty { display: none; }
+.portada-acciones { display: flex; flex-direction: column; gap: 10px; min-width: 190px; }
+
+/* MODO NOCHE */
+body.noche { background: radial-gradient(circle at 50% 0, #3a2a3f, #191320 60%) fixed; color: #f3e3c7; color-scheme: dark; }
+.noche h1, .noche h1 .icono { color: #ffdf9e; text-shadow: 0 0 18px rgba(255,190,90,0.45); }
+.noche .estadistica { background: #2b2130; box-shadow: 0 0 20px rgba(255,180,80,0.12); }
+.noche .estadistica * { color: #f3e3c7; }
+.noche .estanteria { background: linear-gradient(135deg, #3b2616, #24160c); box-shadow: 0 0 45px rgba(255,170,70,0.18); }
+.noche .balda {
+    background:
+        repeating-linear-gradient(to bottom,
+            rgba(255,190,90,0.28) 0, transparent 70px 164px,
+            #8a5c36 164px 168px, #20130a 168px 180px),
+        #3f2815;
+}
+.noche .balda .libro, .noche #carruselPortada { filter: brightness(0.85); }
+.noche .balda .libro:hover { filter: brightness(1.1); }
+.noche .modal .modal-content, .noche .aviso { background: #2b2130; color: #f3e3c7; }
+.noche #modal .modal-sidebar, .noche #modalLote .modal-sidebar { border-color: #4d3b52; }
+.noche .modal label, .noche .modal summary, .noche #info h3, .noche #info h4, .noche .sugerencia-aviso, .noche #infoCuerpo li { color: #f3e3c7 !important; }
+.noche .modal input[type="text"], .noche .modal input[type="password"], .noche .modal textarea, .noche .modal select, .noche .filtro-container input[type="text"], .noche .filtro-container select,
+.noche #modal .sugerencia, .noche .portada-marco {
+    background: #1e1723; color: #f3e3c7; border-color: #5a445f;
+}
+.noche .ajuste, .noche #modal .portada-desplegable, .noche #modal .switch-favorito { background: #3a2c3f; color: #f3e3c7; }
+.noche .ajuste h4 { color: #ffdf9e; }
+.noche .fila-grafico .pista { background: #4d3b52; }
+.noche .ajuste a { color: #ffd166; }
+
+/* VISTA DE LOMOS */
+.lomos .balda { grid-template-columns: repeat(auto-fill, 45px); }
+.lomos .balda .libro { width: 45px; min-width: 45px; max-width: 45px; padding: 16px 2px; font-size: 13px; line-height: 1.1; writing-mode: vertical-rl; }
+.lomos .balda .libro .portada-img { display: none; }
+.lomos .balda .libro::after {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(transparent 8px, #d9b45b 8px 10px, transparent 10px calc(100% - 10px), #d9b45b calc(100% - 10px) calc(100% - 8px), transparent calc(100% - 8px));
+}
+.lomo-titulo { max-width: 100%; max-height: 100%; overflow: hidden; }
+#info button.principal[data-vista][aria-pressed="false"] { color: #97125f !important; background: linear-gradient(to bottom, #fffaf3, #f1e0c6) !important; box-shadow: 0 5px 0 #c9a87f !important; }
+
+.lote-color { display: flex; align-items: center; gap: 10px; margin-top: 6px; }
+#loteSelector { width: 52px; height: 46px; flex-shrink: 0; border: none; background: none; padding: 0; cursor: pointer; }
+#modalLote .lote-color input[type="text"] { flex: 1; min-width: 0; margin: 0; }
+
+#chipsEtiquetas { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+#chipsEtiquetas:empty { display: none; }
+#modal .chip { display: flex; gap: 8px; margin: 0; padding: 5px 14px; border-radius: 30px; font-family: 'Patrick Hand', cursive; font-size: 16px; color: #221a3a; background: #fff1c2; border: 2px solid #e8c15a; }
+
+#loteEtiquetas { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+#loteZonaEtiquetas[hidden] { display: none; }
+#modalLote .chip { margin: 0; padding: 6px 16px; border-radius: 30px; font-family: 'Patrick Hand', cursive; font-size: 17px; color: #97125f; background: #fffaf3; border: 2px solid #ead7bd; }
+#modalLote .chip[aria-pressed="true"] { color: #221a3a; background: #ffe39a; border-color: #c9a13b; }
+#modalLote .chip[aria-pressed="true"]::before { content: "✓ "; }
+
+#filtroEtiquetas { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 12px; }
+#filtroEtiquetas:empty { display: none; }
+.chip-filtro { padding: 5px 16px; border-radius: 30px; font-family: 'Patrick Hand', cursive; font-size: 16px; color: #fffaf3; background: transparent; border: 2px solid rgba(255,250,243,0.45); }
+.chip-filtro:hover { background: rgba(255,250,243,0.15); }
+.chip-filtro[aria-pressed="true"] { color: #221a3a; background: #ffe39a; border-color: #c9a13b; }
+/* Con todas desplegadas, la zona no crece sin fin */
+#filtroEtiquetas { max-height: 150px; overflow-y: auto; padding: 2px; }
+#filtroEtiquetas { scrollbar-width: none; }
+.chip-filtro[aria-pressed="true"]::before { content: "✓ "; }
+.balda.fantasma { position: fixed; display: block; margin: 0; padding: 0; background: none; box-shadow: none; pointer-events: none; z-index: 40; }
+
+/* RULETA */
+.boton-ruleta { display: block; margin: 0 auto 6px; font-family: 'Patrick Hand', cursive; font-size: 18px; padding: 8px 22px; border-radius: 40px; color: #221a3a; background: linear-gradient(to bottom, #ffe9a8, #f2c95c); box-shadow: 0 4px 0 #a8822a; }
+.ruleta-marco { position: relative; width: min(300px, 70vw); margin: 12px auto 0; aspect-ratio: 1; }
+.ruleta { position: relative; width: 100%; height: 100%; box-sizing: border-box; border-radius: 50%; border: 8px solid #97125f; overflow: hidden; transition: transform 4s cubic-bezier(.15,.8,.2,1); }
+.ruleta-nombre { position: absolute; left: 50%; top: 50%; width: 46%; height: 18px; margin-top: -9px; transform-origin: left center; box-sizing: border-box; padding-left: 26px; font-size: 13px; line-height: 18px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: white; text-shadow: 0 1px 3px rgba(0,0,0,0.8); }
+.ruleta-flecha { position: absolute; top: -8px; left: 50%; margin-left: -14px; z-index: 2; border-left: 14px solid transparent; border-right: 14px solid transparent; border-top: 30px solid #fffaf3; filter: drop-shadow(0 2px 3px rgba(0,0,0,0.6)); }
+.ruleta-resultado { text-align: center; font-size: 22px; min-height: 30px; margin: 16px 0; }
+#info button[hidden] { display: none; }
+/* La ruleta se ajusta al ancho y al alto de la pantalla */
+.ruleta-marco { width: min(300px, calc(100% - 48px), 45vh); }
+#infoCuerpo:has(.ruleta-marco) { padding: 0; overflow-x: hidden; }
+/* La sombra va en el marco, que no gira */
+.ruleta-marco { border-radius: 50%; box-shadow: 0 8px 20px rgba(0,0,0,0.3); }
+/* Pendientes: el botón de la ruleta a la altura del título */
+.cabecera-balda { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin: 20px 0 0; padding: 0 10%; }
+.cabecera-balda h2 { margin: 0; }
+.cabecera-balda .boton-ruleta { margin: 0 0 4px auto; }
+.cabecera-balda + .balda { margin-top: 12px; }
+@media (max-width: 600px) {
+    .cabecera-balda { flex-wrap: nowrap; padding: 0 10px; }
+    .cabecera-balda .boton-ruleta { font-size: 15px; padding: 7px 14px; white-space: nowrap; }
+}
+/* Botón de la ruleta: junto al título y con un hover que resalta */
+.cabecera-balda { justify-content: flex-start; gap: 16px; }
+.cabecera-balda .boton-ruleta { display: flex; align-items: center; gap: 8px; margin: 0; padding-left: 8px; }
+.boton-ruleta .signo { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: #97125f; color: #ffe9a8; font-weight: bold; transition: transform 0.3s; }
+.cabecera-balda .boton-ruleta:hover { color: #221a3a; background: linear-gradient(to bottom, #fffaf0, #ffe39a); box-shadow: 0 4px 0 #c9a13b, 0 0 18px rgba(255,215,90,0.75); }
+.boton-ruleta:hover .signo { transform: rotate(-15deg) scale(1.15); }
+
+/* TÍTULO */
+.cabecera { display: grid; grid-template-columns: auto auto; justify-content: center; align-items: center; column-gap: 14px; padding: 18px 10px 0; }
+.logo { width: clamp(58px, 15vw, 92px); height: auto; cursor: pointer; animation: flotar 4s ease-in-out infinite; transition: scale 0.3s cubic-bezier(.34,1.8,.64,1); }
+.logo:hover { scale: 1.12; rotate: -6deg; }
+.rotulo { animation: asomar 0.7s cubic-bezier(.34,1.56,.64,1) both; }
+.cabecera h1 {
+    margin: 0; white-space: nowrap; font-family: 'Pacifico', 'Patrick Hand', cursive; font-weight: 400;
+    font-size: clamp(32px, 9vw, 58px); letter-spacing: 0; line-height: 1.35; color: #97125f;
+    text-shadow: 2px 2px 0 #fffaf3, 4px 4px 0 #f2c95c;
+}
+.trazo { display: block; width: 100%; height: 16px; margin-top: -4px; overflow: visible; }
+.trazo path { fill: none; stroke: #f2c95c; stroke-width: 4; stroke-linecap: round; stroke-dasharray: 1; animation: dibujar 1s 0.4s ease-out both; }
+#saludo { grid-column: 1 / -1; margin: 8px 0 0; text-align: center; font-size: 19px; color: #c2187a; }
+.noche .cabecera h1 { color: #ffdf9e; text-shadow: 3px 3px 0 #97125f, 0 0 22px rgba(255,190,90,0.6); }
+.noche #saludo { color: #e8cfa6; }
+@keyframes flotar { 50% { transform: translateY(-6px) rotate(3deg); } }
+@keyframes asomar { from { opacity: 0; transform: translateY(14px) scale(0.9); } }
+@keyframes dibujar { from { stroke-dashoffset: 1; } }
+#saludo { cursor: pointer; user-select: none; }
+#avisoVersion { bottom: 96px; }
+
+/* Carrusel más fluido y adaptable */
+#carrusel .carrusel-fila { touch-action: pan-y; user-select: none; cursor: grab; }
+#carrusel .carrusel-fila:active { cursor: grabbing; }
+#carruselPortada { width: clamp(120px, min(38vw, 24vh), 180px); height: auto; aspect-ratio: 2 / 3; }
+.lateral { transition: opacity 0.3s ease, scale 0.3s ease; }
+.lateral:hover { scale: 1.06; }
+#carrusel .modal-content { overflow-x: hidden; }
+#carruselPuntos span { transition: width 0.35s ease, background-color 0.35s ease; }
+#carrusel .flecha { touch-action: manipulation; }
+
+/* Carrusel con tarjetas que se deslizan */
+#carruselPista { position: relative; flex: 1; min-width: 0; height: calc(clamp(120px, min(38vw, 24vh), 180px) * 1.5 + 36px); perspective: 900px; }
+.carta {
+    position: absolute; top: 14px; left: 50%; box-sizing: border-box; overflow: hidden; padding: 14px; cursor: pointer;
+    width: clamp(120px, min(38vw, 24vh), 180px); aspect-ratio: 2 / 3; margin-left: calc(clamp(120px, min(38vw, 24vh), 180px) / -2);
+    display: flex; align-items: center; justify-content: center; text-align: center; border-radius: 3px;
+    font-family: 'Playfair Display', serif; font-size: 20px;
+    box-shadow: inset -8px 0 rgba(0,0,0,0.2), 0 14px 18px rgba(0,0,0,0.45);
+    transition: transform var(--duracion, 800ms) cubic-bezier(.33,0,.2,1), opacity var(--duracion, 800ms) ease, box-shadow var(--duracion, 800ms) ease;
+}
+.carta.central { box-shadow: inset -8px 0 rgba(0,0,0,0.2), 0 0 32px rgba(255,215,0,0.6), 0 18px 20px rgba(0,0,0,0.5); }
+.carta.con-imagen { padding: 0; }
+.carta img { width: 100%; height: 100%; object-fit: cover; }
+.sin-transicion .carta { transition: none; }
+#carruselTitulo, #carruselEstrellas, #carruselDatos, #carruselNotas { transition: opacity 0.2s ease, translate 0.3s ease; }
+.cambiando #carruselTitulo, .cambiando #carruselEstrellas, .cambiando #carruselDatos, .cambiando #carruselNotas { opacity: 0; translate: 0 8px; }
+#carruselPuntos span { transition: width 0.5s cubic-bezier(.33,0,.2,1), background-color 0.5s ease; }
+.noche .carta { filter: brightness(0.9); }
+@media (max-width: 560px) { #carrusel .flecha { width: 34px; height: 34px; } #carrusel .carrusel-fila { gap: 4px; } }
+.carta.saliendo { pointer-events: none; transition: none; }
+#carrusel .flecha { position: relative; z-index: 30; }
+/* Tamaño de las tarjetas según el hueco, para que quepan las tres sin solaparse */
+#carrusel { --carta: clamp(90px, min(38vw, 24vh), 180px); }
+#carruselPista { height: calc(var(--carta) * 1.5 + 36px); }
+.carta { width: var(--carta); margin-left: calc(var(--carta) / -2);
+    transition: transform var(--duracion, 800ms) cubic-bezier(.33,0,.2,1), opacity var(--duracion, 800ms) ease,
+        box-shadow var(--duracion, 800ms) ease, z-index var(--duracion, 800ms) linear; }
+.sin-transicion .carta, .carta.saliendo { transition: none; }
+@media (max-width: 660px) {
+    #carrusel { --carta: clamp(80px, min((94vw - 40px) / 2.65, 24vh), 180px); }
+    #carrusel .carrusel-fila { position: relative; }
+    /* Las flechas flotan en los bordes y dejan todo el ancho a los animes */
+    #carrusel .flecha { position: absolute; top: 50%; margin-top: -17px; }
+    #carrusel .flecha:first-of-type { left: 0; }
+    #carrusel .flecha:last-of-type { right: 0; }
+}
+
+/* LIBRO ABIERTO */
+#modal .modal-content {
+    width: min(940px, 96vw); max-width: 96vw; height: min(660px, 92vh); max-height: 92vh; overflow: visible;
+    padding: 0; border: 10px solid #97125f; border-radius: 14px; background: #fffaf0; transition: none;
+}
+#modal .modal-body { min-height: 0; overflow-y: auto; box-sizing: border-box; padding: 4px 30px 20px; }
+#modal .modal-body { background: linear-gradient(90deg, #fffaf0 88%, #ecdcc2); }
+#modal #modalTitulo { position: static; margin: 0; padding: 16px 0 4px; background: none; color: #97125f; font-family: 'Pacifico', 'Patrick Hand', cursive; font-weight: 400; }
+/* papel pautado */
+#modal .modal-sidebar { width: 100%; box-sizing: border-box; padding: 12px; background: #f4e6cf; border-top: 2px solid #e3cba6; }
+#modal { perspective: 1800px; }
+.noche #modal .modal-content { background: #2b2130; }
+.noche #modal .modal-body { background: linear-gradient(90deg, #2b2130 88%, #1c1521); }
+.noche #modal #modalTitulo { color: #ffdf9e !important; }
+.noche #modal .modal-sidebar { background: #241b2a; }
+@media (max-width: 760px) {
+    /* En pantallas estrechas las dos páginas van una debajo de otra */
+#modal .modal-body { overflow: visible; padding: 4px 18px 16px; background: none; }
+    #modal .modal-sidebar { padding: 8px; gap: 8px; }
+    #modal .modal-sidebar button { font-size: 17px; padding: 7px 14px; }
+}
+
+/* FICHA A DOS PÁGINAS Y NOTAS DETRÁS */
+#modal #modalTitulo { font-size: 28px; line-height: 1.4; text-align: center; }
+#modal .modal-body { padding-bottom: 56px; }
+@media (max-width: 760px) {
+#modal .modal-body { padding-bottom: 8px; }
+}
+
+.hueco-rotulo { visibility: hidden; }
+/* La tapa sobresale un poco para que no asome nada por los bordes */
+#modal .modal-sidebar > * { transition: opacity 0.3s ease, width 0.2s, height 0.2s; }
+#modal .abriendo .modal-sidebar > * { opacity: 0; transition: none; }
+@media (max-width: 760px) {
+    .hueco-rotulo { display: none !important; }
+}
+/* El reverso mide justo lo mismo que la página, para no sobresalir al posarse */
+
+#modal .modal-content.cerrado { visibility: hidden; }
+@media (max-width: 760px) { }
+
+/* La esquina conserva su doblez al pasar el ratón (antes la tapaba el marrón de los botones) */
+/* Sin esquina doblada: solo el texto, que sigue funcionando como botón */
+/* Al cerrar, el anime encoge poco a poco mientras se desvanece */
+#modal .modal-content { transform: scale(0.95); transition: transform 0.25s ease; }
+#modal.activo .modal-content { transform: none; }
+
+/* ÁNIMO DEL LIBRO */
+.zona-animo label { display: block; margin: 14px 0 6px; }
+#modalAnimos { display: flex; flex-wrap: wrap; gap: 6px; }
+#modal .animo, #modal .animo:hover { width: 42px; height: 42px; margin: 0; padding: 2px; border: none; border-radius: 50%; background: none; box-shadow: none; opacity: 0.55; }
+#modal .animo:hover { opacity: 1; transform: translateY(-3px) rotate(-6deg); }
+#modal .animo[aria-pressed="true"] { opacity: 1; box-shadow: 0 0 0 3px #e8b93f; }
+#nombreAnimo { margin: 6px 0 0; font-size: 15px; color: #c2187a; }
+.noche #nombreAnimo { color: #e8cfa6; }
+.cara { display: inline-block; line-height: 0; }
+.cara svg { width: 100%; height: 100%; }
+.animo .cara { width: 100%; height: 100%; }
+.cara-lomo { position: absolute; bottom: 5px; left: 50%; translate: -50% 0; width: 24px; height: 24px; z-index: 2; }
+.cara-carrusel { width: 26px; height: 26px; margin-left: 8px; vertical-align: middle; }
+/* Ocho ánimos, centrados en dos filas de cuatro */
+.zona-animo { text-align: center; }
+#modalAnimos { display: grid; grid-template-columns: repeat(4, 44px); justify-content: center; gap: 8px 14px; }
+#modal .animo, #modal .animo:hover { width: 44px; height: 44px; }
+#modal .zona-animo label { text-align: left; }
+
+.ajuste-interruptor { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 14px; margin-top: 16px; font-size: 16px; }
+.sin-caras .cara-lomo { display: none; }
+
+/* VIDEOCLUB */
+body, body.noche { background: #120d26; color: #f4f0ff; }
+body h1, body.noche h1 { font-family: 'Pacifico', cursive; color: #ff5fb8; text-shadow: 0 0 6px #ff2e9f, 0 0 22px #ff2e9f; }
+body h2, body.noche h2, #saludo { color: #7ff3ff; }
+.estanteria { border: 2px solid #35e0f0; box-shadow: 0 0 18px rgba(53,224,240,.45); }
+.balda { border-radius: 2px; border-bottom: 10px solid #0b0818; }
+.libro { border-radius: 2px; border-top: 6px solid #0b0818; }
+.libro .portada-img { border-radius: 0; }
+.modal-content { color: #221a3a; }
+
+/* NEÓN */
+:root { --rosa:#ff2ea6; --cian:#22e8ff; --lila:#a66bff; --fondo:#0b0718; --panel:#150e2e; --cielo:#2a1155; --texto:#f4f0ff; --titulo:#ffd9ef; --caja:#1f1442; --campo:#0b0718; --halo:rgba(34,232,255,.7); color-scheme:dark; }
+body, body.noche { background: radial-gradient(circle at 50% 0,var(--cielo),var(--fondo) 60%) fixed !important; color:var(--texto) !important;  }
+h1,h2,h3,h4,summary,label,.switch-favorito span { color:var(--cian) !important; text-shadow:0 0 8px var(--halo) !important; }
+body h1 { color:var(--titulo) !important; text-shadow:0 0 6px var(--rosa),0 0 24px var(--rosa) !important; }
+.cabecera path { stroke:var(--rosa) !important; filter:drop-shadow(0 0 5px var(--rosa)); }
+.estadistica, .estanteria, .balda, .modal-content, #info > *, #carrusel > *, #barraSeleccion, .sugerencia {
+  background:var(--panel) !important; color:var(--texto) !important; border:2px solid var(--lila) !important;
+  box-shadow:0 0 14px rgba(166,107,255,.65), inset 0 0 14px rgba(166,107,255,.2) !important; }
+.estanteria, .modal-content { border-color:var(--cian) !important; box-shadow:0 0 20px rgba(34,232,255,.55) !important; }
+.balda { border-width:0 0 4px !important; border-color:var(--rosa) !important; box-shadow:0 8px 14px -4px var(--rosa) !important; }
+.estadistica * { color:var(--texto) !important; }
+.libro { border:1px solid var(--cian); box-shadow:0 0 10px var(--halo) !important; }
+.libro:hover { border-color:var(--rosa); box-shadow:0 0 18px var(--rosa) !important; }
+.modal-content::before, .modal-content::after { display:none !important; }
+.modal-body, .modal-sidebar { background:transparent !important; }
+input:not([type=checkbox]):not([type=color]), textarea, select {
+  background:var(--campo) !important; color:var(--texto) !important; border:1.5px solid var(--lila) !important; border-radius:8px !important; }
+input:focus, textarea:focus, select:focus { border-color:var(--cian) !important; box-shadow:0 0 10px var(--cian) !important; }
+button, .modal-sidebar button, button[onclick^="cerrar"], #info button, button[onclick="borrarLibro()"] {
+  background:var(--panel) !important; color:var(--texto) !important; border:2px solid var(--rosa) !important;
+  box-shadow:0 0 10px rgba(255,46,166,.7) !important; }
+button:hover, button:focus-visible { background:var(--rosa) !important; }
+.switch input:checked + .slider { background:var(--rosa) !important; box-shadow:0 0 10px var(--rosa); }
+/* ficha del anime */
+#modal .modal-content { width:min(680px,94vw) !important; max-width:94vw !important; max-height:90vh !important; }
+#modal .libro-marco { display:flex; flex-direction:column; flex:1; min-width:0; min-height:0; }
+#modal .paginas { overflow-y:auto; min-height:0; padding:18px; text-align:left; }
+#modal .paginas .modal-body { overflow:visible; padding:0; }
+#modal .paginas textarea { width:100%; box-sizing:border-box; }
+#modal .notas-der, #modal .doblez { display:none; }
+
+/* iconos y favorito */
+.icono, .estadistica-icono .icono, h1 .icono { color:var(--cian) !important; filter:drop-shadow(0 0 4px var(--cian)); }
+#modal .switch-favorito, .noche #modal .switch-favorito, .ajuste, .noche .ajuste, #modal .portada-desplegable, .noche #modal .portada-desplegable, #modal .chip {
+  background:var(--caja) !important; color:var(--texto) !important; border:2px solid var(--rosa) !important; }
+#modal .switch-favorito > span { color:var(--texto) !important; text-shadow:0 0 8px var(--rosa) !important; }
+.switch .slider { background:#4a3d73; box-shadow:0 0 0 1px var(--cian); }
+.ajuste p { color:var(--texto) !important; }
+#modal .estrella { color:#ffe45c !important; text-shadow:0 0 8px #ffb800; }
+#modal .animo[aria-pressed="true"] { box-shadow:0 0 0 3px var(--cian), 0 0 14px var(--cian) !important; }
+
+/* MODO CLARO: videoclub de día */
+body:not(.noche) { --rosa:#e0147f; --cian:#006f8e; --lila:#8b4fe0; --fondo:#fff4fb; --panel:#ffffff; --cielo:#c9f4ff;
+  --texto:#24124a; --titulo:#c40c6d; --caja:#ffeaf6; --campo:#ffffff; --halo:transparent; color-scheme:light; }
+body:not(.noche) h1 { text-shadow:0 0 10px rgba(255,46,166,.45) !important; }
+body:not(.noche) .estanteria, body:not(.noche) .modal-content { box-shadow:0 8px 24px rgba(36,18,74,.18) !important; }
+body:not(.noche) .icono { filter:none; }
+body:not(.noche) button:hover, body:not(.noche) button:focus-visible { color:#fff !important; }
+body:not(.noche) #modal .estrella { color:#b86e00 !important; text-shadow:none; }
+/* saludo y símbolo de añadir */
+body:not(.noche) #saludo { color:#5b1f9e; font-weight:bold; text-shadow:none; }
+#btnAgregar .mas { background:var(--cian) !important; box-shadow:0 0 8px var(--cian) !important; }
+#btnAgregar .mas, #btnAgregar .mas .icono { color:var(--panel) !important; filter:none !important; }
+/* lector de CD */
+#modal .modal-content { position:relative; }
+#modal .modal-content > :not(.lector) { transition:opacity .45s ease; }
+#modal .cargando > :not(.lector) { opacity:0 !important; pointer-events:none; }
+.lector { position:absolute; inset:0; z-index:50; overflow:hidden; cursor:pointer; min-height:320px; }
+.lector-hueco { position:absolute; left:0; right:0; top:0; height:60%; overflow:hidden; }
+.lector-cd { position:absolute; left:calc(50% - 90px); bottom:12px; width:180px; height:180px; border-radius:50%;
+  background:center/cover no-repeat, conic-gradient(#22e8ff,#a66bff,#ff2ea6,#ffe45c,#22e8ff); box-shadow:0 0 18px var(--cian); }
+.lector-cd::after { content:""; position:absolute; inset:70px; border-radius:50%; background:var(--panel); border:6px solid rgba(255,255,255,.7); }
+.lector-ranura { position:absolute; top:60%; left:calc(50% - 115px); width:230px; height:10px; border-radius:8px; background:#05030c; box-shadow:0 0 14px var(--rosa), 0 0 4px var(--cian); }
+.lector p { position:absolute; top:calc(60% + 28px); width:100%; margin:0; text-align:center; color:var(--texto); }
+/* CD junto al título */
+.cabecera .logo { border-radius:50% !important; background:none !important; border:0 !important; padding:0 !important; box-shadow:0 0 14px rgba(34,232,255,.7) !important; aspect-ratio:1; }
+</style>
+</head>
+
+<body>
+
+<header class="cabecera">
+    <div class="rotulo">
+        <h1>Mi Videoclub</h1>
+        <svg class="trazo" viewBox="0 0 300 20" preserveAspectRatio="none" aria-hidden="true">
+            <path pathLength="1" d="M6 13 C 70 3, 120 19, 180 10 S 270 6, 294 9"/>
+        </svg>
+    </div>
+    <p id="saludo"></p>
+</header>
+
+<div class="formulario">
+    <button id="btnAgregar"><span class="mas">＋</span> Añadir anime</button>
+</div>
+
+<div class="estadisticas">
+    <div class="estadistica" role="button" tabindex="0" onclick="abrirListaLibros()">
+        <span class="estadistica-icono">💿</span>
+        <span class="estadistica-numero" id="totalLibros">0</span>
+        <span class="estadistica-texto">Animes</span>
+    </div>
+
+    <div class="estadistica" role="button" tabindex="0" onclick="abrirGrafico()">
+        <span class="estadistica-icono">⭐</span>
+        <span class="estadistica-numero" id="valoracionMedia">0.0</span>
+        <span class="estadistica-texto">Valoración media</span>
+    </div>
+
+    <div class="estadistica" role="button" tabindex="0" onclick="abrirCarrusel()">
+        <span class="estadistica-icono">❤️</span>
+        <span class="estadistica-numero" id="totalFavoritos">0</span>
+        <span class="estadistica-texto">Favoritos</span>
+    </div>
+</div>
+
+<div id="barraSeleccion" hidden>
+    <span id="contadorSeleccion"></span>
+    <button onclick="abrirLote()">✏️ Editar selección</button>
+    <button onclick="limpiarSeleccion()">✖ Deseleccionar</button>
+</div>
+
+<div class="estanteria">
+<div class="panel-filtros">
+
+
+<div class="filtro-container">
+    <input type="text" id="filtro" placeholder="Buscar anime...">
+    <label><input type="checkbox" id="soloFavoritos"> Solo favoritos</label>
+</div>
+</div>
+<div id="filtroEtiquetas" aria-label="Filtrar por etiqueta"></div>
+<div id="estanteria"></div>
+</div>
+
+<div class="modal" id="modalLote" onclick="if (event.target === this) cerrarLote()">
+    <div class="modal-content">
+        <div class="modal-body">
+            <h3 id="tituloLote"></h3>
+            <p style="font-size:14px;">Solo se cambia lo que rellenes.</p>
+
+            <label for="loteAutor">Estudio:</label>
+            <input type="text" id="loteAutor" placeholder="Sin cambios">
+
+            <label for="loteAnio">Año en que lo viste:</label>
+            <input type="text" id="loteAnio" placeholder="Sin cambios">
+
+            <div id="loteZonaEtiquetas">
+                <label>Añadir etiquetas:</label>
+                <div id="loteEtiquetas"></div>
+            </div>
+
+            <label for="loteColor">Color:</label>
+            <div class="lote-color">
+                <input type="color" id="loteSelector" value="#c2187a" aria-label="Elegir color"
+                       oninput="document.getElementById('loteColor').value = this.value">
+                <input type="text" id="loteColor" placeholder="Sin cambios" maxlength="7">
+            </div>
+
+            <label for="loteValoracion">Valoración:</label>
+            <select id="loteValoracion"></select>
+
+            <label for="loteFavorito">Favorito:</label>
+            <select id="loteFavorito">
+                <option value="">Sin cambios</option>
+                <option value="si">Sí</option>
+                <option value="no">No</option>
+            </select>
+
+            <label for="loteEstado">Estado:</label>
+            <select id="loteEstado">
+                <option value="">Sin cambios</option>
+                <option>Pendiente</option>
+                <option>Viendo</option>
+                <option>Visto</option>
+            </select>
+        </div>
+        <div class="modal-sidebar">
+            <button onclick="aplicarLote()">💾 Aplicar</button>
+            <button onclick="cerrarLote()">❌ Cerrar</button>
+        </div>
+    </div>
+</div>
+
+<div class="modal" id="modal" onclick="if (event.target === this) cerrarModal()">
+    <div class="modal-content">
+        <div class="modal-body">
+            <h3 id="modalTitulo"></h3>
+
+            <label>Título:</label>
+            <div class="buscador-titulo">
+                <input type="text" id="modalTituloInput">
+                <button type="button" class="relieve" id="btnAutocompletar" onclick="autocompletar()">🔍 Buscar</button>
+            </div>
+            <div id="sugerencias" aria-live="polite"></div>
+
+            <label>Estudio:</label>
+            <input type="text" id="modalAutor">
+
+            <label>Año en que lo viste:</label>
+            <input type="text" id="modalAnio">
+
+            <label for="modalEstado">Estado:</label>
+            <select id="modalEstado">
+                <option>Pendiente</option>
+                <option>Viendo</option>
+                <option selected>Visto</option>
+            </select>
+
+            <label>Color:</label>
+
+            <div style="display:flex; gap:10px; margin-top:10px; align-items:center;">
+                <input type="color" id="colorPicker">
+                <input type="text" id="colorHex" placeholder="#ff0000">
+            </div>
+
+            <div class="switch-favorito">
+                <span>Favorito</span>
+
+                <label class="switch">
+                    <input type="checkbox" id="favorito">
+                    <span class="slider"></span>
+                </label>
+            </div>
+
+            <div style="display:flex; align-items:center; gap:10px; margin-top:10px; margin-bottom:10px;">
+                <label style="margin:0;">Valoración:</label>
+                <div id="estrellas">
+                    <span class="estrella" data-valor="1">☆</span>
+                    <span class="estrella" data-valor="2">☆</span>
+                    <span class="estrella" data-valor="3">☆</span>
+                    <span class="estrella" data-valor="4">☆</span>
+                    <span class="estrella" data-valor="5">☆</span>
+                </div>
+            </div>
+
+            <label for="modalEtiqueta">Género o etiqueta:</label>
+            <div id="chipsEtiquetas"></div>
+            <input type="text" id="modalEtiqueta" list="listaEtiquetas" placeholder="Escribe una y pulsa Enter">
+            <datalist id="listaEtiquetas"></datalist>
+
+            <label>Notas:</label>
+            <textarea id="modalNotas" rows="7" placeholder="Escribe aquí tus notas del anime..."></textarea>
+
+            <details class="portada-desplegable">
+                <summary>Portada</summary>
+
+                <div class="portada-zona">
+                    <div class="portada-marco">
+                        <img id="portadaPreview" src="" alt="Portada del anime" style="display:none;">
+                        <span id="portadaEstado">Sin portada</span>
+                    </div>
+                    <div class="portada-acciones">
+                        <button type="button" class="relieve" onclick="buscarPortadaManual()">🔍 Buscar portada</button>
+                        <button type="button" class="relieve" onclick="subirPortada()">📤 Subir imagen</button>
+                        <button type="button" class="relieve secundario" id="btnQuitarPortada" onclick="quitarPortada()">🚫 Quitar</button>
+                        <input type="file" id="portadaArchivo" accept="image/*" style="display:none">
+                    </div>
+                </div>
+            </details>
+        </div>
+
+        <div class="modal-sidebar">
+            <button onclick="guardarCambios()">💾 Guardar</button>
+            <button onclick="borrarLibro()">🗑️ Borrar</button>
+            <button onclick="cerrarModal()">❌ Cerrar</button>
+        </div>
+    </div>
+</div>
+
+<div class="modal" id="carrusel" onclick="if (event.target === this) cerrarCarrusel()">
+    <div class="modal-content" role="dialog" aria-label="Mis favoritos">
+        <h3>✨ Mis favoritos ✨</h3>
+        <div class="carrusel-fila">
+            <button class="flecha" onclick="moverCarrusel(-1)" aria-label="Anterior">❮</button>
+            <div id="carruselPista"></div>
+            <button class="flecha" onclick="moverCarrusel(1)" aria-label="Siguiente">❯</button>
+        </div>
+        <div class="peana"></div>
+        <h3 id="carruselTitulo"></h3>
+        <div id="carruselEstrellas"></div>
+        <div id="carruselDatos"></div>
+        <p id="carruselNotas"></p>
+        <div id="carruselPuntos"></div>
+        <p id="carruselContador"></p>
+        <button id="btnPresentar" onclick="alternarPresentacion()">▶ Presentar</button>
+        <button onclick="cerrarCarrusel()">❌ Cerrar</button>
+    </div>
+</div>
+
+<div class="modal" id="info" onclick="if (event.target === this) cerrarInfo()">
+    <div class="modal-content" role="dialog" aria-labelledby="infoTitulo">
+        <h3 id="infoTitulo"></h3>
+        <div id="infoCuerpo"></div>
+        <button onclick="cerrarInfo()">❌ Cerrar</button>
+    </div>
+</div>
+
+<div class="aviso" id="avisoVersion" role="status" hidden>
+    <span>✨ Hay una versión nueva de tu estantería</span>
+    <button onclick="actualizarVersion()">Actualizar</button>
+    <button onclick="this.parentElement.hidden = true">Ahora no</button>
+</div>
+
+<div class="aviso" id="avisoCopia" hidden>
+    <span id="textoCopia"></span>
+    <button onclick="exportarLibros()">💾 Exportar ahora</button>
+    <button onclick="posponerCopia()">Más tarde</button>
+</div>
+
+<div class="aviso" id="avisoDeshacer" role="status" hidden>
+    <span id="textoDeshacer"></span>
+    <button onclick="deshacer()">↩ Deshacer</button>
+</div>
+
+<div class="acciones-flotantes">
+    <button onclick="abrirAjustes()">⚙️ Ajustes</button>
+    <input type="file" id="inputArchivo" accept=".json" style="display:none">
+</div>
+
+<script>
+const MAX_LIBROS_POR_BALDA = 8;
+let libros = [];
+let libroActual = null;
+let modoCreacion = false;
+// Copia de trabajo del modal: nada se aplica al anime hasta pulsar "Guardar"
+let borrador = null;
+let portadaTocada = false;
+const seleccion = new Set();
+let dragIndex = null;
+
+// =====================================================
+// 🎨 COLOR MANAGER (SISTEMA UNIFICADO)
+// =====================================================
+
+const ColorManager = (() => {
+
+    let color = "#c2187a";
+    let bloqueado = false;
+
+    function init() {
+        const picker = document.getElementById("colorPicker");
+        const hexInput = document.getElementById("colorHex");
+
+        picker.addEventListener("input", e => set(e.target.value));
+
+        hexInput.addEventListener("input", e => {
+            let val = e.target.value.trim();
+            if (!val.startsWith("#")) val = "#" + val;
+            if (!esColorValido(val)) return;
+            set(val);
+        });
+    }
+
+    function set(newColor) {
+        if (bloqueado) return;
+        bloqueado = true;
+
+        color = newColor;
+        window.colorNuevoLibro = newColor;
+
+        syncInputs();
+        syncPalette();
+
+        bloqueado = false;
+    }
+
+    function syncInputs() {
+        document.getElementById("colorPicker").value = color;
+        document.getElementById("colorHex").value = color;
+    }
+
+    function syncPalette() {
+        document.querySelectorAll(".color-opcion").forEach(el => {
+            el.classList.remove("seleccionado");
+
+            const cHex = rgbToHex(el.style.backgroundColor).toLowerCase();
+            if (cHex === color.toLowerCase()) {
+                el.classList.add("seleccionado");
+            }
+        });
+    }
+
+    function get() {
+        return color;
+    }
+
+    function reset(random = false) {
+        set(random ? colorAleatorio() : "#c2187a");
+    }
+
+    return {
+        init,
+        set,
+        get,
+        reset
+    };
+
+})();
+
+// =====================================================
+// 🎲 UTILIDADES
+// =====================================================
+
+// La media estrella se dibuja con CSS: muchos móviles no tienen ese carácter
+function pintarEstrella(elemento, numero, valoracion) {
+    elemento.textContent = valoracion >= numero ? "★" : "☆";
+    elemento.classList.toggle("media", valoracion < numero && valoracion >= numero - 0.5);
+}
+
+function crearEstrellas(valoracion, total = 5) {
+    return Array.from({ length: total }, (_, i) => {
+        const estrella = document.createElement("span");
+        estrella.className = "simbolo";
+        pintarEstrella(estrella, i + 1, valoracion);
+        return estrella;
+    });
+}
+
+function actualizarEstrellasUI(valoracion) {
+    document.querySelectorAll("#estrellas .estrella").forEach(star => {
+        const n = parseInt(star.dataset.valor);
+        pintarEstrella(star, n, valoracion);
+    });
+}
+
+function inicializarEstrellas() {
+    document.querySelectorAll("#estrellas .estrella").forEach(star => {
+
+        star.onmousemove = (e) => {
+            const rect = star.getBoundingClientRect();
+            const mitad = (e.clientX - rect.left) < rect.width / 2;
+
+            const base = parseInt(star.dataset.valor);
+            const preview = mitad ? base - 0.5 : base;
+
+            actualizarEstrellasUI(preview);
+        };
+
+        star.onmouseleave = () => {
+            actualizarEstrellasUI(borrador?.valoracion || 0);
+        };
+
+        star.onclick = (e) => {
+            const rect = star.getBoundingClientRect();
+            const mitad = (e.clientX - rect.left) < rect.width / 2;
+
+            const base = parseInt(star.dataset.valor);
+
+            const nuevaValoracion = mitad ? base - 0.5 : base;
+
+            if (borrador) borrador.valoracion = nuevaValoracion;
+
+            actualizarEstrellasUI(nuevaValoracion);
+        };
+    });
+}
+
+function colorTextoAutomatico(color) {
+    let r, g, b;
+
+    if (color.startsWith("#")) {
+        const hex = color.replace("#", "");
+        r = parseInt(hex.substring(0,2), 16);
+        g = parseInt(hex.substring(2,4), 16);
+        b = parseInt(hex.substring(4,6), 16);
+    } else {
+        // fallback simple para hsl()
+        r = g = b = 0;
+    }
+
+    const brillo = (r * 0.299 + g * 0.587 + b * 0.114);
+    return brillo > 150 ? "#000" : "#fff";
+}
+
+function colorAleatorio() {
+    // Hex aleatorio (antes se generaba en hsl(), que el <input type="color">,
+    // el campo hex y colorTextoAutomatico() no saben interpretar).
+    const letras = "0123456789ABCDEF";
+    let color = "#";
+    for (let i = 0; i < 6; i++) {
+        color += letras[Math.floor(Math.random() * 16)];
+    }
+    return color;
+}
+
+function rgbToHex(rgb) {
+    if (!rgb) return "#000000";
+
+    const result = rgb.match(/\d+/g);
+    if (!result || result.length < 3) return "#000000";
+
+    return "#" + result
+        .slice(0, 3)
+        .map(x => parseInt(x).toString(16).padStart(2, "0"))
+        .join("");
+}
+
+function esColorValido(color) {
+    return /^#([0-9A-Fa-f]{3}){1,2}$/.test(color);
+}
+
+// Convierte un hsl(h, s%, l%) a hex — para migrar libros antiguos
+// que se guardaron con colores aleatorios en formato hsl().
+function hslToHex(hsl) {
+    const match = hsl.match(/hsl\(\s*([\d.]+)\s*,\s*([\d.]+)%\s*,\s*([\d.]+)%\s*\)/i);
+    if (!match) return null;
+
+    let [h, s, l] = match.slice(1).map(Number);
+    s /= 100;
+    l /= 100;
+
+    const k = n => (n + h / 30) % 12;
+    const a = s * Math.min(l, 1 - l);
+    const f = n => l - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1)));
+
+    const r = Math.round(f(0) * 255);
+    const g = Math.round(f(8) * 255);
+    const b = Math.round(f(4) * 255);
+
+    return "#" + [r, g, b].map(x => x.toString(16).padStart(2, "0")).join("");
+}
+
+// =====================================================
+// 🖼️ PORTADA AUTOMÁTICA (AniList)
+// =====================================================
+
+
+function abrirAjustes() {
+    const cuerpo = abrirInfo("⚙️ Ajustes");
+
+    const boton = (texto, accion) => {
+        const b = crear("button", texto, "principal");
+        b.onclick = accion;
+        return b;
+    };
+    const seccion = (titulo, ayuda, ...controles) => {
+        const caja = crear("section", "", "ajuste");
+        const fila = crear("div", "", "ajuste-fila");
+        fila.append(...controles);
+        caja.append(crear("h4", titulo), crear("p", ayuda), fila);
+        cuerpo.append(caja);
+        return caja;
+    };
+
+    const interruptor = boton("", e => {
+        const activo = document.body.classList.toggle("noche");
+        recordar("anime_modoNoche", activo ? "si" : "no");
+        ponerTextoNoche(e.currentTarget);
+    });
+    const ponerTextoNoche = b => b.textContent =
+        document.body.classList.contains("noche") ? "☀ Modo claro" : "🌙 Modo oscuro";
+    ponerTextoNoche(interruptor);
+    const vistas = [["portadas", "Portadas"], ["lomos", "Lomos"]].map(([vista, texto]) => {
+        const b = boton(texto, () => {
+            document.body.classList.toggle("lomos", vista === "lomos");
+            recordar("anime_vistaLibros", vista);
+            marcarVista();
+        });
+        b.dataset.vista = vista;
+        return b;
+    });
+    const marcarVista = () => vistas.forEach(b => {
+        const activa = (b.dataset.vista === "lomos") === document.body.classList.contains("lomos");
+        b.setAttribute("aria-pressed", String(activa));
+    });
+    marcarVista();
+
+    seccion("🌙 Tema", "Modo claro u oscuro.", interruptor);
+    const vista = seccion("📼 Vista de los animes", "Con la portada a la vista o solo el lomo.", ...vistas);
+
+    // Interruptor para las caritas de ánimo de la estantería
+    const fila = crear("div", "", "ajuste-interruptor");
+    const rotulo = crear("span", "Mostrar las caritas en los animes");
+    const control = crear("label", "", "switch");
+    const casilla = crear("input");
+    casilla.type = "checkbox";
+    casilla.id = "verCaras";
+    casilla.checked = !document.body.classList.contains("sin-caras");
+    casilla.setAttribute("aria-label", rotulo.textContent);
+    casilla.onchange = () => {
+        document.body.classList.toggle("sin-caras", !casilla.checked);
+        recordar("anime_verCaras", casilla.checked ? "si" : "no");
+    };
+    control.append(casilla, crear("span", "", "slider"));
+    fila.append(rotulo, control);
+    vista.append(fila);
+
+    const etiquetas = nombresEtiquetas().map(n => boton(n, () => abrirEtiqueta(n)));
+    seccion("🏷 Etiquetas",
+        etiquetas.length
+            ? "Toca una para fijar el color, estudio y más de todos sus animes."
+            : "Pon una etiqueta a algún anime y aparecerá aquí.",
+        ...etiquetas);
+
+    window.seccionCuenta?.(seccion, boton, crear);
+
+    const textoUltima = () => {
+        const ultima = Number(localStorage.getItem("anime_ultimaCopia")) || 0;
+        return ultima
+            ? `Última copia: ${new Date(ultima).toLocaleDateString("es")}`
+            : "Todavía no has exportado ninguna copia.";
+    };
+    const copia = seccion("💾 Copia de seguridad", textoUltima(),
+        boton("💾 Exportar", () => {
+            exportarLibros();
+            copia.querySelector("p").textContent = textoUltima();
+        }),
+        boton("📂 Importar", () => {
+            cerrarInfo();
+            importarLibros();
+        })
+    );
+
+}
+
+async function consultarAniList(texto, cuantos) {
+    const query = `query($s:String,$n:Int){Page(perPage:$n){media(search:$s,type:ANIME){title{romaji english} startDate{year} coverImage{large} studios(isMain:true){nodes{name}}}}}`;
+    const resp = await fetch("https://graphql.anilist.co", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Accept": "application/json" },
+        body: JSON.stringify({ query, variables: { s: texto, n: cuantos } })
+    });
+    if (!resp.ok) {
+        const err = new Error(String(resp.status));
+        err.rateLimited = resp.status === 429;
+        err.servidorCaido = resp.status >= 500;
+        throw err;
+    }
+    const datos = await resp.json();
+    return datos.data.Page.media.map(m => ({ volumeInfo: {
+        title: m.title.english || m.title.romaji,
+        authors: m.studios.nodes.map(e => e.name),
+        publishedDate: String(m.startDate.year || ""),
+        imageLinks: { thumbnail: m.coverImage.large }
+    } }));
+}
+
+async function buscarPortada(titulo) {
+    if (!titulo) return null;
+    const items = await consultarAniList(titulo, 1);
+    return items[0]?.volumeInfo.imageLinks.thumbnail || null;
+}
+
+// Busca la portada de un anime ya guardado y actualiza la vista cuando llega
+async function buscarPortadaYActualizar(libro) {
+    libro.buscandoPortada = true;
+    renderizar();
+
+    const titulo = libro.titulo;
+    const autor = libro.autor;
+    // Ya no vale si mientras tanto cambiaron los datos o se eligió portada a mano
+    const obsoleta = () =>
+        libro.titulo !== titulo || libro.autor !== autor || libro.caratulaBuscada === true;
+
+    try {
+        const url = await buscarPortada(titulo, autor);
+        if (!obsoleta()) {
+            libro.caratula = url;
+            libro.caratulaBuscada = true;
+        }
+    } catch (err) {
+        // Si nos han limitado o el servidor de AniList ha fallado, no lo marcamos
+        // como "ya buscada" para que se reintente sola la próxima vez que se guarde.
+        if (!obsoleta()) {
+            libro.caratula = null;
+            if (!err.rateLimited && !err.servidorCaido) libro.caratulaBuscada = true;
+        }
+        console.error("Error buscando portada:", err);
+    }
+
+    libro.buscandoPortada = false;
+    guardar();
+    renderizar();
+}
+
+// =====================================================
+// 💾 STORAGE
+// =====================================================
+
+// Balda en la que va cada anime
+function baldaDe(libro) {
+    return libro.estado === "Pendiente" ? "Pendientes" : libro.anio || "Sin año";
+}
+
+// Pendientes arriba, después "Sin año" y luego los años del más nuevo al más antiguo
+function ordenarBaldas(a, b) {
+    const peso = x => x === "Pendientes" ? 0 : x === "Sin año" ? 1 : 2;
+    return peso(a) - peso(b) || b - a;
+}
+
+function guardar() {
+    // Un pendiente que pasa a visto recibe el año actual, se cambie desde donde se cambie
+    libros.forEach(libro => {
+        if (libro.estado === "Pendiente") libro.eraPendiente = true;
+        else if (libro.eraPendiente && libro.estado === "Visto") {
+            libro.anio ||= String(new Date().getFullYear());
+            delete libro.eraPendiente;
+        }
+    });
+
+    const vistos = new Set();
+    libros.forEach(libro => {
+        if (!libro.id || vistos.has(libro.id)) {
+            libro.id = Date.now() + "-" + Math.random().toString(36).slice(2, 8);
+        }
+        vistos.add(libro.id);
+    });
+    window.alGuardar?.();
+
+    try {
+        localStorage.setItem("anime_libros", JSON.stringify(libros));
+    } catch (err) {
+        console.error("Error guardando en localStorage:", err);
+        alert("No se pudo guardar: el almacenamiento del navegador está lleno. Si has subido varias portadas propias, prueba a quitar alguna.");
+    }
+}
+
+// Rellena los campos que falten para que un anime incompleto no rompa la vista
+function normalizarLibro(libro) {
+    libro.titulo = String(libro.titulo ?? "");
+    libro.autor = String(libro.autor ?? "");
+    libro.anio = String(libro.anio ?? "");
+    if (typeof libro.color !== "string") libro.color = "#c2187a";
+    if (!["Pendiente", "Viendo", "Visto"].includes(libro.estado)) libro.estado = "Visto";
+    // Admite las copias antiguas, con una sola etiqueta
+    const lista = Array.isArray(libro.etiquetas) ? libro.etiquetas : [libro.etiqueta];
+    libro.etiquetas = [...new Set(lista.map(e => String(e ?? "").trim()).filter(Boolean))];
+    delete libro.etiqueta;
+    delete libro.buscandoPortada;
+    return libro;
+}
+
+function cargar() {
+    const data = localStorage.getItem("anime_libros");
+    if (data) libros = JSON.parse(data).filter(l => l && typeof l === "object").map(normalizarLibro);
+
+    // Migración: libros guardados con colores en hsl() pasan a hex
+    let huboMigracion = false;
+    libros.forEach(libro => {
+        if (libro.color && libro.color.startsWith("hsl")) {
+            const hex = hslToHex(libro.color);
+            if (hex) {
+                libro.color = hex;
+                huboMigracion = true;
+            }
+        }
+    });
+    if (huboMigracion || (data && data !== JSON.stringify(libros))) guardar();
+}
+
+// Da un saltito cuando el número cambia
+function actualizarNumero(id, valor) {
+    const el = document.getElementById(id);
+    if (el.textContent === String(valor)) return;
+    el.textContent = valor;
+    if (!sinMovimiento.matches) {
+        el.animate([{ transform: "scale(1)" }, { transform: "scale(1.5)" }, { transform: "scale(1)" }], 350);
+    }
+}
+
+// Saludo según la hora y lo visto: cambia en cada visita y al pulsarlo
+const SALUDOS = {
+    "manana": [
+        "Ohayō. ¿Un capítulo con el desayuno?",
+        "Buenos días, que suene el opening",
+        "Arriba, protagonista, empieza tu arco",
+        "Café, mantita y simulcast"
+    ],
+    "tarde": [
+        "Konnichiwa. Hora de sesión de tarde",
+        "¿Un capítulo rápido? Ya, claro",
+        "La tarde pide un buen shōnen",
+        "Se abre el videoclub, pasa y elige"
+    ],
+    "noche": [
+        "Konbanwa. Los neones ya están encendidos",
+        "Noche de maratón a la vista",
+        "Palomitas listas, ¿qué vemos?",
+        "«Solo uno más», dijiste"
+    ],
+    "madrugada": [
+        "¿Todavía despierto? Ese cliffhanger es traicionero",
+        "El sueño puede esperar al ending",
+        "Sesión golfa en el videoclub",
+        "Mañana habrá ojeras de protagonista"
+    ],
+    "siempre": [
+        "Aquí no se salta el opening",
+        "Prohibido hacer spoilers en el local",
+        "Rebobina antes de devolver",
+        "El poder de la amistad no falla",
+        "Tu próximo favorito puede estar esperando"
+    ]
+};
+
+// Frases que dependen de tus animes
+function frasesPersonales() {
+    const anio = String(new Date().getFullYear());
+    const leidos = libros.filter(l => l.estado === "Visto" && String(l.anio) === anio).length;
+    const pendientes = libros.filter(l => l.estado === "Pendiente").length;
+    const viendo = libros.filter(l => l.estado === "Viendo");
+    const favoritos = libros.filter(l => l.favorito).length;
+    const frases = [];
+
+    if (!libros.length) return ["El videoclub abre hoy: añade tu primer anime", "Estanterías vacías, temporada por estrenar"];
+    if (leidos === 1) frases.push("Ya llevas 1 anime este año", "Primer anime del año: ¡arrancamos!");
+    if (leidos > 1) frases.push(`Ya llevas ${leidos} animes este año`, `${leidos} aventuras completadas en ${anio}`,
+        `${leidos} animes este año, ¡nivel senpai!`);
+    if (pendientes === 1) frases.push("Hay 1 anime en la lista de pendientes");
+    if (pendientes > 1) frases.push(`Hay ${pendientes} animes en la sala de espera`, `${pendientes} pendientes piden su estreno`);
+    if (viendo.length) frases.push(`«${viendo[0].titulo}» se quedó en lo más interesante`, `¿Qué tal va «${viendo[0].titulo}»?`);
+    if (favoritos > 1) frases.push(`${favoritos} favoritos con letrero de neón`);
+    return frases;
+}
+
+let azarSaludo = Math.random();
+
+function actualizarSaludo() {
+    const hora = new Date().getHours();
+    const momento = hora < 6 ? "madrugada" : hora < 13 ? "manana" : hora < 21 ? "tarde" : "noche";
+    const propias = frasesPersonales();
+    // Las personales van repetidas para que salgan más a menudo
+    const frases = [...SALUDOS[momento], ...SALUDOS.siempre, ...propias, ...propias];
+    document.getElementById("saludo").textContent = frases[Math.floor(azarSaludo * frases.length)];
+}
+
+document.getElementById("saludo").addEventListener("click", e => {
+    const anterior = e.target.textContent;
+    for (let i = 0; i < 10 && e.target.textContent === anterior; i++) {
+        azarSaludo = Math.random();
+        actualizarSaludo();
+    }
+    animar(e.target, [{ opacity: 0, transform: "translateY(8px)" }, { opacity: 1, transform: "none" }], 300);
+});
+
+function actualizarEstadisticas() {
+    actualizarSaludo();
+    const leidos = libros.filter(libro => libro.estado !== "Pendiente");
+    const total = leidos.length;
+
+    const librosValorados = leidos.filter(
+        libro => typeof libro.valoracion === "number" && libro.valoracion > 0
+    );
+
+    const media = librosValorados.length > 0
+        ? librosValorados.reduce(
+            (suma, libro) => suma + libro.valoracion, 
+            0
+        ) / librosValorados.length
+        : 0;
+
+    const favoritos = libros.filter(
+        libro => libro.favorito
+    ).length;
+
+    actualizarNumero("totalLibros", total);
+    actualizarNumero("valoracionMedia", media.toFixed(1));
+    actualizarNumero("totalFavoritos", favoritos);
+}
+
+// =====================================================
+// 📼 RENDER
+// =====================================================
+
+function actualizarBarra() {
+    const n = seleccion.size;
+    document.getElementById("barraSeleccion").hidden = n === 0;
+    document.getElementById("contadorSeleccion").textContent =
+        n === 1 ? "1 anime seleccionado" : `${n} animes seleccionados`;
+}
+
+function alternarSeleccion(libro, div) {
+    if (!seleccion.delete(libro)) seleccion.add(libro);
+    div.classList.toggle("marcado", seleccion.has(libro));
+    actualizarBarra();
+}
+
+function limpiarSeleccion() {
+    seleccion.clear();
+    renderizar();
+}
+
+// Si tiene valor, el panel está editando las reglas de esa etiqueta
+let etiquetaEditada = null;
+
+function leerReglas() {
+    try { return JSON.parse(localStorage.getItem("anime_etiquetas")) || {}; } catch { return {}; }
+}
+
+function aplicarRegla(libro, regla) {
+    if (!regla) return;
+    if (regla.autor) libro.autor = regla.autor;
+    if (regla.anio) libro.anio = regla.anio;
+    if (regla.color) libro.color = regla.color;
+    if (regla.estado) libro.estado = regla.estado;
+    if (regla.valoracion) libro.valoracion = Number(regla.valoracion);
+    if (regla.favorito) libro.favorito = regla.favorito === "si";
+}
+
+// Si dos etiquetas fijan lo mismo, manda la última de la lista
+function aplicarEtiquetas(libro, etiquetas) {
+    const reglas = leerReglas();
+    etiquetas.forEach(e => aplicarRegla(libro, reglas[e]));
+}
+
+function ponerEtiquetas(etiquetas) {
+    borrador.etiquetas = [...(etiquetas || [])];
+    document.getElementById("modalEtiqueta").value = "";
+    rellenarEtiquetas();
+    pintarChips();
+}
+
+function pintarChips() {
+    document.getElementById("chipsEtiquetas").replaceChildren(...borrador.etiquetas.map(nombre => {
+        const chip = crear("button", "", "chip");
+        chip.type = "button";
+        chip.setAttribute("aria-label", `Quitar ${nombre}`);
+        chip.append(crear("span", nombre), crear("span", "×"));
+        chip.onclick = () => {
+            borrador.etiquetas = borrador.etiquetas.filter(e => e !== nombre);
+            pintarChips();
+        };
+        return chip;
+    }));
+}
+
+function anadirEtiqueta() {
+    const campo = document.getElementById("modalEtiqueta");
+    if (!borrador) return;
+    for (const nombre of campo.value.split(",").map(t => t.trim()).filter(Boolean)) {
+        if (!borrador.etiquetas.includes(nombre)) borrador.etiquetas.push(nombre);
+    }
+    campo.value = "";
+    pintarChips();
+}
+
+document.getElementById("modalEtiqueta").addEventListener("keydown", e => {
+    if (e.key === "Enter" || e.key === ",") {
+        e.preventDefault();
+        anadirEtiqueta();
+    }
+});
+// Al elegir una sugerencia o salir del campo también se añade
+document.getElementById("modalEtiqueta").addEventListener("change", anadirEtiqueta);
+
+function nombresEtiquetas() {
+    return [...new Set([...libros.flatMap(l => l.etiquetas || []), ...Object.keys(leerReglas())])]
+        .filter(Boolean).sort((a, b) => a.localeCompare(b, "es"));
+}
+
+function rellenarEtiquetas() {
+    const generos = ["Fantasía", "Ciencia ficción", "Romance", "Misterio", "Terror", "Ensayo", "Poesía", "Cómic"];
+    document.getElementById("listaEtiquetas").replaceChildren(
+        ...[...new Set([...nombresEtiquetas(), ...generos])].map(n => new Option(n))
+    );
+}
+
+function abrirEtiqueta(nombre) {
+    cerrarInfo();
+    abrirLote();
+    etiquetaEditada = nombre;
+    // Aquí se editan las reglas de la etiqueta, no se añaden otras
+    document.getElementById("loteZonaEtiquetas").hidden = true;
+    const total = libros.filter(l => l.etiquetas.includes(nombre)).length;
+    document.getElementById("tituloLote").textContent = `«${nombre}» (${total})`;
+
+    const regla = leerReglas()[nombre] || {};
+    for (const [campo, valor] of Object.entries(regla)) {
+        const control = document.getElementById("lote" + campo[0].toUpperCase() + campo.slice(1));
+        if (control) control.value = valor;
+    }
+    if (regla.color) document.getElementById("loteSelector").value = regla.color;
+}
+
+function abrirLote() {
+    etiquetaEditada = null;
+
+    const nombres = nombresEtiquetas();
+    document.getElementById("loteZonaEtiquetas").hidden = !nombres.length;
+    document.getElementById("loteEtiquetas").replaceChildren(...nombres.map(nombre => {
+        const chip = crear("button", nombre, "chip");
+        chip.type = "button";
+        chip.setAttribute("aria-pressed", "false");
+        chip.onclick = () =>
+            chip.setAttribute("aria-pressed", String(chip.getAttribute("aria-pressed") === "false"));
+        return chip;
+    }));
+    document.getElementById("tituloLote").textContent = `Editar ${seleccion.size} anime(s)`;
+    ["loteAutor", "loteAnio", "loteColor", "loteValoracion", "loteFavorito", "loteEstado"]
+        .forEach(id => document.getElementById(id).value = "");
+    document.getElementById("modalLote").classList.add("activo");
+}
+
+function cerrarLote() {
+    document.getElementById("modalLote").classList.remove("activo");
+}
+
+function aplicarLote() {
+    const valor = id => document.getElementById(id).value.trim();
+    const autor = valor("loteAutor");
+    const anio = valor("loteAnio");
+    const valoracion = valor("loteValoracion");
+    const favorito = valor("loteFavorito");
+    const estado = valor("loteEstado");
+    const color = valor("loteColor");
+    const etiquetas = etiquetaEditada ? [] :
+        [...document.querySelectorAll('#loteEtiquetas [aria-pressed="true"]')].map(c => c.textContent);
+    if (color && !/^#[0-9a-f]{6}$/i.test(color)) {
+        alert("El color debe tener el formato #RRGGBB, por ejemplo #27406b");
+        return;
+    }
+
+    // Guarda cómo estaba cada anime, por si se quiere deshacer
+    const destino = etiquetaEditada
+        ? libros.filter(l => l.etiquetas.includes(etiquetaEditada))
+        : [...seleccion];
+    const antes = destino.map(libro => [libro, { ...libro }]);
+    const reglasAntes = localStorage.getItem("anime_etiquetas");
+
+    if (etiquetaEditada) {
+        const reglas = leerReglas();
+        reglas[etiquetaEditada] = { autor, anio, color, estado, valoracion, favorito };
+        recordar("anime_etiquetas", JSON.stringify(reglas));
+    }
+    const hayCambios = autor || anio || valoracion || favorito || estado || color || etiquetas.length;
+
+    destino.forEach(libro => {
+        // Primero las etiquetas: lo que rellenes en el panel manda sobre sus reglas
+        const nuevas = etiquetas.filter(e => !libro.etiquetas.includes(e));
+        libro.etiquetas = [...libro.etiquetas, ...nuevas];
+        aplicarEtiquetas(libro, nuevas);
+
+        if (autor) libro.autor = autor;
+        if (anio) libro.anio = anio;
+        if (valoracion) libro.valoracion = Number(valoracion);
+        if (favorito) libro.favorito = favorito === "si";
+        if (estado) libro.estado = estado;
+        if (color) libro.color = color;
+    });
+
+    guardar();
+    cerrarLote();
+    limpiarSeleccion();
+
+    if (hayCambios && antes.length) {
+        ofrecerDeshacer(`Has editado ${antes.length} anime(s)`, () => {
+            recordar("anime_etiquetas", reglasAntes || "{}");
+            antes.forEach(([libro, copia]) => {
+                for (const campo of ["autor", "anio", "valoracion", "favorito", "estado", "color", "etiquetas"]) {
+                    libro[campo] = copia[campo];
+                }
+            });
+        });
+    }
+}
+
+(function () {
+    const lista = document.getElementById("loteValoracion");
+    lista.add(new Option("Sin cambios", ""));
+    lista.add(new Option("Sin valorar", "0"));
+    for (let v = 0.5; v <= 5; v += 0.5) lista.add(new Option(`${v} ★`, v));
+})();
+
+// =====================================================
+// 💛 CARRUSEL DE FAVORITOS
+// =====================================================
+
+let favoritosCarrusel = [];
+let posicionCarrusel = 0;
+let temporizador = null;
+
+function abrirCarrusel() {
+    favoritosCarrusel = libros.filter(l => l.favorito);
+    if (!favoritosCarrusel.length) {
+        const cuerpo = abrirInfo("💛 Mis favoritos");
+        cuerpo.append(
+            crear("p", "📺", "vacio-icono"),
+            crear("p", "Todavía no tienes animes favoritos.", "vacio"),
+            crear("p", "Abre un anime y activa «Favorito» para verlo aquí.", "vacio")
+        );
+        return;
+    }
+    posicionCarrusel = 0;
+    montarCarrusel();
+    document.getElementById("carrusel").classList.add("activo");
+}
+
+// Pinta la portada (o el color y el título) de un anime
+function pintarPortada(portada, libro) {
+    const ponerTitulo = () => {
+        portada.classList.remove("con-imagen");
+        portada.textContent = libro.titulo;
+    };
+
+    portada.style.background = libro.color;
+    portada.style.color = colorTextoAutomatico(libro.color);
+    ponerTitulo();
+
+    if (libro.caratula) {
+        const img = document.createElement("img");
+        img.src = libro.caratula;
+        img.alt = libro.titulo;
+        img.onerror = ponerTitulo;
+        portada.classList.add("con-imagen");
+        portada.replaceChildren(img);
+    }
+}
+
+let esperaTexto = null;
+let posicionesPrevias = [];
+let cartasCarrusel = [];    // lo que se pinta: con 2 favoritos, cada uno sale dos veces
+
+// Una tarjeta por favorito: al pasar, cada una viaja hasta su nuevo sitio
+function montarCarrusel() {
+    clearTimeout(pasoEnMarcha);
+    pasoEnMarcha = null;
+    pasoPendiente = 0;
+    const pista = document.getElementById("carruselPista");
+    pista.classList.add("sin-transicion");
+    posicionesPrevias = [];
+
+    // Con solo dos, repetirlos permite ver el otro a la izquierda y a la derecha
+    cartasCarrusel = favoritosCarrusel.length === 2
+        ? [...favoritosCarrusel, ...favoritosCarrusel]
+        : favoritosCarrusel;
+
+    pista.replaceChildren(...cartasCarrusel.map((libro, i) => {
+        const carta = document.createElement("div");
+        carta.className = "carta";
+        pintarPortada(carta, libro);
+        carta.onclick = () => moverCarrusel(distancia(i));
+        return carta;
+    }));
+
+    const puntos = document.getElementById("carruselPuntos");
+    puntos.replaceChildren(...(favoritosCarrusel.length <= 15 ? favoritosCarrusel : []).map((_, i) => {
+        const punto = document.createElement("span");
+        punto.onclick = () => {
+            if (i !== posicionCarrusel % favoritosCarrusel.length) moverCarrusel(distancia(i));
+        };
+        return punto;
+    }));
+
+    colocarCartas();
+    escribirDatos();
+    pista.offsetWidth; // fija la posición inicial antes de activar las transiciones
+    pista.classList.remove("sin-transicion");
+}
+
+// Cuántos pasos hay desde el anime central, por el camino más corto
+function distancia(i) {
+    const total = cartasCarrusel.length;
+    let d = (i - posicionCarrusel + total) % total;
+    if (d > total / 2) d -= total;
+    return d;
+}
+
+const DURACION_NORMAL = 800;
+const DURACION_RAPIDA = 420;
+let duracionCarta = DURACION_NORMAL;
+let pasoEnMarcha = null;    // temporizador del paso que se está animando
+let pasoPendiente = 0;      // como mucho se guarda uno, para que no se acumulen
+
+// Copia de la tarjeta que se va desvaneciendo donde estaba
+function despedirCarta(carta, lado) {
+    const copia = carta.cloneNode(true);
+    copia.className = carta.className.replace("carta", "carta saliendo");
+    carta.parentElement.append(copia);
+    copia.animate(
+        [{ opacity: carta.style.opacity, transform: carta.style.transform },
+         { opacity: 0, transform: `translateX(${lado * 140}%) scale(0.45) rotateY(${lado * -40}deg)` }],
+        { duration: duracionCarta, easing: "cubic-bezier(.33,0,.2,1)", fill: "forwards" }
+    ).onfinish = () => copia.remove();
+}
+
+function colocarCartas(arrastre = 0) {
+    document.querySelectorAll("#carruselPista > .carta:not(.saliendo)").forEach((carta, i) => {
+        const d = distancia(i);
+        const lejos = Math.abs(d);
+        const signo = Math.sign(d);
+        const x = signo * [0, 98, 150, 180][Math.min(lejos, 3)] + arrastre;
+        const escala = [1, 0.66, 0.5, 0.4][Math.min(lejos, 3)];
+        const opacidad = [1, 0.55, 0, 0][Math.min(lejos, 3)];
+
+        // Si salta de un lado al otro: la copia se va despacio y el anime entra por el otro lado
+        const antes = posicionesPrevias[i];
+        const salta = antes !== undefined && Math.abs(d - antes) > 1 && signo !== Math.sign(antes);
+        if (salta && !sinMovimiento.matches) {
+            despedirCarta(carta, Math.sign(antes));
+            carta.style.transition = "none";
+            carta.style.transform = `translateX(${signo * 140}%) scale(0.45) rotateY(${signo * -40}deg)`;
+            carta.style.opacity = 0;
+            carta.offsetWidth;
+            carta.style.transition = "";
+        }
+        posicionesPrevias[i] = d;
+
+        carta.style.transform = `translateX(${x}%) scale(${escala}) rotateY(${signo * -28}deg)`;
+        carta.style.opacity = opacidad;
+        carta.style.zIndex = 10 - lejos;
+        carta.style.pointerEvents = lejos > 1 ? "none" : "auto";
+        carta.classList.toggle("central", d === 0);
+    });
+
+    [...document.getElementById("carruselPuntos").children].forEach((punto, i) =>
+        punto.classList.toggle("activo", i === posicionCarrusel % favoritosCarrusel.length));
+}
+
+function escribirDatos() {
+    const libro = cartasCarrusel[posicionCarrusel];
+    document.getElementById("carruselTitulo").textContent = libro.titulo;
+    document.getElementById("carruselEstrellas").replaceChildren(...crearEstrellas(libro.valoracion || 0));
+    document.getElementById("carruselDatos").textContent =
+        [libro.autor, libro.anio].filter(Boolean).join(" · ");
+    if (ANIMOS[libro.animo]) document.getElementById("carruselDatos").append(caraAnimo(libro.animo, "cara cara-carrusel"));
+    document.getElementById("carruselNotas").textContent = [libro.notas, libro.notas2].filter(Boolean).join("\n");
+    document.getElementById("carruselContador").textContent =
+        `${posicionCarrusel % favoritosCarrusel.length + 1} de ${favoritosCarrusel.length}`;
+}
+
+// Animación suave, sin rebote; cancela la anterior para que no se acumulen
+function suave(id, pasos, duracion = 450) {
+    const el = typeof id === "string" ? document.getElementById(id) : id;
+    el.getAnimations().forEach(a => a.cancel());
+    if (!sinMovimiento.matches) {
+        el.animate(pasos, { duration: duracion, easing: "cubic-bezier(.22,.8,.24,1)" });
+    }
+}
+
+function moverCarrusel(paso, rapido = false) {
+    const total = favoritosCarrusel.length;
+    if (total < 2 || !paso) return;
+
+    // Hasta que las portadas no llegan a su sitio no empieza el siguiente paso
+    if (pasoEnMarcha) {
+        pasoPendiente = paso;
+        return;
+    }
+    duracionCarta = rapido ? DURACION_RAPIDA : DURACION_NORMAL;
+    document.getElementById("carruselPista").style.setProperty("--duracion", duracionCarta + "ms");
+    pasoEnMarcha = setTimeout(() => {
+        pasoEnMarcha = null;
+        const siguiente = pasoPendiente;
+        pasoPendiente = 0;
+        moverCarrusel(siguiente, true);
+    }, sinMovimiento.matches ? 0 : duracionCarta * 0.8);
+
+    const tarjetas = cartasCarrusel.length;
+    posicionCarrusel = (posicionCarrusel + paso + tarjetas) % tarjetas;
+    colocarCartas();
+
+    // El texto se desvanece, cambia y vuelve a aparecer
+    const ventana = document.querySelector("#carrusel .modal-content");
+    ventana.classList.add("cambiando");
+    clearTimeout(esperaTexto);
+    esperaTexto = setTimeout(() => {
+        ventana.getAnimations().forEach(a => a.cancel());
+        const altoAntes = ventana.offsetHeight;
+        escribirDatos();
+        const altoDespues = ventana.offsetHeight;
+        if (altoAntes !== altoDespues) {
+            suave(ventana, { height: [altoAntes + "px", altoDespues + "px"] }, 500);
+        }
+        ventana.classList.remove("cambiando");
+    }, sinMovimiento.matches ? 0 : 200);
+}
+
+// Deslizar con el dedo (o arrastrando) para pasar de anime
+(function () {
+    const fila = document.querySelector("#carrusel .carrusel-fila");
+    const pista = document.getElementById("carruselPista");
+    let inicio = null;
+    let arrastrado = false;
+
+    fila.addEventListener("pointerdown", e => {
+        if (e.target.closest("button")) return;
+        inicio = e.clientX;
+        arrastrado = false;
+    });
+    fila.addEventListener("pointermove", e => {
+        if (inicio === null) return;
+        const x = e.clientX - inicio;
+        if (Math.abs(x) > 8 && !arrastrado) {
+            arrastrado = true;
+            fila.setPointerCapture(e.pointerId);
+            pista.classList.add("sin-transicion");
+        }
+        // Las portadas acompañan al dedo
+        if (arrastrado) colocarCartas(Math.max(-98, Math.min(98, x / 2)));
+    });
+    const soltar = e => {
+        if (inicio === null) return;
+        const x = e.clientX - inicio;
+        inicio = null;
+        if (!arrastrado) return;
+
+        pista.classList.remove("sin-transicion");
+        if (e.type === "pointerup" && Math.abs(x) > 50 && favoritosCarrusel.length > 1) {
+            detenerPresentacion();
+            moverCarrusel(x < 0 ? 1 : -1);
+        } else {
+            colocarCartas();
+        }
+    };
+    fila.addEventListener("pointerup", soltar);
+    fila.addEventListener("pointercancel", soltar);
+    // Un arrastre no cuenta como clic en las portadas de los lados
+    fila.addEventListener("click", e => {
+        if (arrastrado) e.stopPropagation();
+        arrastrado = false;
+    }, true);
+    fila.addEventListener("dragstart", e => e.preventDefault());
+})();
+
+function detenerPresentacion() {
+    clearInterval(temporizador);
+    temporizador = null;
+    document.getElementById("btnPresentar").textContent = "▶ Presentar";
+}
+
+function alternarPresentacion() {
+    if (temporizador) return detenerPresentacion();
+    temporizador = setInterval(() => moverCarrusel(1), 4000);
+    document.getElementById("btnPresentar").textContent = "⏸ Pausar";
+}
+
+function cerrarCarrusel() {
+    detenerPresentacion();
+    document.getElementById("carrusel").classList.remove("activo");
+}
+
+document.addEventListener("keydown", e => {
+    if (!document.getElementById("carrusel").classList.contains("activo")) return;
+    if (e.key === "ArrowLeft") moverCarrusel(-1);
+    if (e.key === "ArrowRight") moverCarrusel(1);
+    if (e.key === "Escape") cerrarCarrusel();
+});
+
+// =====================================================
+// ✨ EFECTOS
+// =====================================================
+
+const sinMovimiento = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+function animar(elemento, pasos, duracion = 400) {
+    if (sinMovimiento.matches) return null;
+    return elemento.animate(pasos, { duration: duracion, easing: "cubic-bezier(.34,1.56,.64,1)" });
+}
+
+function lluviaDeCorazones(origen) {
+    if (sinMovimiento.matches) return;
+    const r = origen.getBoundingClientRect();
+
+    for (let i = 0; i < 10; i++) {
+        const c = document.createElement("span");
+        c.textContent = i % 2 ? "💛" : "✨";
+        c.className = "particula";
+        c.style.cssText = `position:fixed; left:${r.left + r.width / 2}px; top:${r.top}px; z-index:200; pointer-events:none;`;
+        document.body.appendChild(c);
+
+        const x = (Math.random() - 0.5) * 140;
+        const y = -30 - Math.random() * 80;
+        c.animate(
+            [{ transform: "translate(0,0) scale(0.5)", opacity: 1 },
+             { transform: `translate(${x}px, ${y}px) scale(1.3)`, opacity: 0 }],
+            { duration: 700, easing: "ease-out" }
+        ).onfinish = () => c.remove();
+    }
+}
+
+document.getElementById("favorito").addEventListener("change", e => {
+    if (e.target.checked) lluviaDeCorazones(e.target.parentElement);
+});
+document.getElementById("estrellas").addEventListener("click", e => {
+    animar(e.target, [{ transform: "scale(1)" }, { transform: "scale(1.7) rotate(20deg)" }, { transform: "scale(1)" }]);
+});
+window.addEventListener("DOMContentLoaded", () => {
+    document.body.classList.add("entrando");
+    setTimeout(() => document.body.classList.remove("entrando"), 1000);
+});
+
+// =====================================================
+// 📋 LISTA Y GRÁFICO DE LAS TARJETAS
+// =====================================================
+
+function crear(etiqueta, texto = "", clase = "") {
+    const el = document.createElement(etiqueta);
+    el.textContent = texto;
+    el.className = clase;
+    return el;
+}
+
+function abrirInfo(titulo) {
+    document.getElementById("infoTitulo").textContent = titulo;
+    const cuerpo = document.getElementById("infoCuerpo");
+    cuerpo.replaceChildren();
+    document.getElementById("info").classList.add("activo");
+    return cuerpo;
+}
+
+function cerrarInfo() {
+    document.getElementById("info").classList.remove("activo");
+}
+
+// =====================================================
+// ↩ DESHACER Y 💾 RECORDATORIO DE COPIA
+// =====================================================
+
+const DIA = 24 * 60 * 60 * 1000;
+let accionDeshacer = null;
+let esperaDeshacer = null;
+
+function ofrecerDeshacer(mensaje, revertir) {
+    accionDeshacer = revertir;
+    document.getElementById("textoDeshacer").textContent = mensaje;
+    const aviso = document.getElementById("avisoDeshacer");
+    aviso.hidden = false;
+    animar(aviso, [{ opacity: 0, translate: "0 30px" }, { opacity: 1, translate: "0 0" }]);
+
+    clearTimeout(esperaDeshacer);
+    esperaDeshacer = setTimeout(ocultarDeshacer, 10000);
+}
+
+function ocultarDeshacer() {
+    accionDeshacer = null;
+    document.getElementById("avisoDeshacer").hidden = true;
+}
+
+function deshacer() {
+    if (!accionDeshacer) return;
+    accionDeshacer();
+    ocultarDeshacer();
+    guardar();
+    renderizar();
+}
+
+function recordar(clave, valor) {
+    try { localStorage.setItem(clave, valor); } catch { /* sin espacio: se avisará otra vez */ }
+}
+
+function revisarCopia() {
+    const ultima = Number(localStorage.getItem("anime_ultimaCopia")) || 0;
+    const pospuesto = Number(localStorage.getItem("anime_copiaPospuesta")) || 0;
+    if (!libros.length || Date.now() - ultima < 14 * DIA || Date.now() < pospuesto) return;
+
+    document.getElementById("textoCopia").textContent = ultima
+        ? `Hace ${Math.floor((Date.now() - ultima) / DIA)} días de tu última copia`
+        : "Aún no tienes copia de seguridad de tus animes";
+    document.getElementById("avisoCopia").hidden = false;
+}
+
+function posponerCopia() {
+    recordar("anime_copiaPospuesta", Date.now() + 3 * DIA);
+    document.getElementById("avisoCopia").hidden = true;
+}
+
+// Espera a que los animes estén cargados
+window.addEventListener("load", revisarCopia);
+document.querySelector(".logo")?.addEventListener("click", e => lluviaDeCorazones(e.target));
+
+// =====================================================
+// 🔍 AUTOCOMPLETAR CON ANILIST
+// =====================================================
+
+async function autocompletar() {
+    const caja = document.getElementById("sugerencias");
+    const texto = document.getElementById("modalTituloInput").value.trim();
+    const avisar = mensaje => caja.replaceChildren(crear("p", mensaje, "sugerencia-aviso"));
+    if (!texto) return avisar("Escribe primero el título");
+
+    const miBorrador = borrador;
+    const boton = document.getElementById("btnAutocompletar");
+    boton.disabled = true;
+    avisar("Buscando…");
+
+    try {
+        const datos = { items: await consultarAniList(texto, 5) };
+
+        // Se cerró el panel o se abrió otro anime mientras buscaba
+        if (borrador !== miBorrador) return;
+        if (!datos.items?.length) return avisar("No hay resultados. Puedes escribirlo a mano.");
+
+        caja.replaceChildren(...datos.items.map(crearSugerencia));
+    } catch (err) {
+        if (borrador !== miBorrador) return;
+        avisar(err.message === "429"
+            ? "AniList ha limitado las búsquedas. Prueba en un minuto."
+            : "No se pudo buscar. Revisa tu conexión o escríbelo a mano.");
+    } finally {
+        boton.disabled = false;
+    }
+}
+
+function crearSugerencia(item) {
+    const info = item.volumeInfo || {};
+    const autor = (info.authors || []).join(", ");
+    const portada = (info.imageLinks?.thumbnail || info.imageLinks?.smallThumbnail || "")
+        .replace(/^http:/, "https:");
+
+    const fila = crear("button", "", "sugerencia");
+    fila.type = "button";
+
+    const imagen = crear(portada ? "img" : "span", "", "sugerencia-portada");
+    if (portada) {
+        imagen.src = portada;
+        imagen.alt = "";
+    }
+    const texto = crear("span", "", "sugerencia-texto");
+    texto.append(
+        crear("strong", info.title || "Sin título"),
+        crear("span", [autor, (info.publishedDate || "").slice(0, 4)].filter(Boolean).join(" · "))
+    );
+    fila.append(imagen, texto);
+
+    fila.onclick = () => {
+        document.getElementById("modalTituloInput").value = info.title || "";
+        document.getElementById("modalAutor").value = autor;
+        // Una imagen subida por ti no se reemplaza
+        if (!borrador.caratula?.startsWith("data:")) {
+            borrador.caratula = portada || null;
+            borrador.caratulaBuscada = !!portada;
+            portadaTocada = true;
+            actualizarPortadaModal();
+        }
+        document.getElementById("sugerencias").replaceChildren();
+    };
+    return fila;
+}
+
+document.getElementById("modalTituloInput").addEventListener("keydown", e => {
+    if (e.key === "Enter") {
+        e.preventDefault();
+        autocompletar();
+    }
+});
+
+// Recupera el modo noche elegido
+try {
+    if (localStorage.getItem("anime_modoNoche") === "si") document.body.classList.add("noche");
+    if (localStorage.getItem("anime_vistaLibros") === "lomos") document.body.classList.add("lomos");
+    if (localStorage.getItem("anime_verCaras") === "no") document.body.classList.add("sin-caras");
+} catch { /* sin almacenamiento: se queda de día */ }
+
+// =====================================================
+// 🎡 RULETA DE PENDIENTES
+// =====================================================
+
+function abrirRuleta() {
+    const pendientes = libros.filter(l => l.estado === "Pendiente");
+    if (!pendientes.length) return;
+
+    const cuerpo = abrirInfo("✨ ¿Qué leo ahora?");
+
+    // La rueda muestra como mucho 12, sorteados entre todos tus pendientes
+    const bombo = [...pendientes];
+    const enRueda = [];
+    while (bombo.length && enRueda.length < 12) {
+        enRueda.push(...bombo.splice(Math.floor(Math.random() * bombo.length), 1));
+    }
+
+    const grados = 360 / enRueda.length;
+    const colores = ["#e8b93f", "#c2187a", "#c9685a", "#5f8a6b", "#5a7bab", "#8d6a9f"];
+    const color = i => colores[(i === enRueda.length - 1 && i % 6 === 0 ? 3 : i) % 6];
+
+    const marco = crear("div", "", "ruleta-marco");
+    const rueda = crear("div", "", "ruleta");
+    rueda.style.background = `conic-gradient(${enRueda
+        .map((_, i) => `${color(i)} ${i * grados}deg ${(i + 1) * grados}deg`)
+        .join(", ")})`;
+    enRueda.forEach((libro, i) => {
+        const nombre = crear("span", libro.titulo, "ruleta-nombre");
+        nombre.style.transform = `rotate(${(i + 0.5) * grados - 90}deg)`;
+        rueda.append(nombre);
+    });
+    marco.append(crear("div", "", "ruleta-flecha"), rueda);
+
+    const resultado = crear("p", "", "ruleta-resultado");
+    resultado.setAttribute("role", "status");
+    const girar = crear("button", "Girar", "principal");
+    const ver = crear("button", "Ver anime", "principal");
+    ver.hidden = true;
+    const botones = crear("div", "", "ajuste-fila");
+    botones.append(girar, ver);
+    cuerpo.append(marco, resultado, botones);
+
+    let angulo = 0;
+    girar.onclick = () => {
+        const elegido = Math.floor(Math.random() * enRueda.length);
+        // Varias vueltas y parada con el elegido bajo la flecha
+        const destino = 360 - (elegido + 0.2 + Math.random() * 0.6) * grados;
+        angulo += 1800 + ((destino - angulo % 360) + 360) % 360;
+        rueda.style.transform = `rotate(${angulo}deg)`;
+        girar.disabled = true;
+        ver.hidden = true;
+        resultado.textContent = "Girando…";
+
+        setTimeout(() => {
+            if (!resultado.isConnected) return;
+            const libro = enRueda[elegido];
+            resultado.textContent = `El destino ha elegido: «${libro.titulo}»`;
+            girar.disabled = false;
+            girar.textContent = "Girar otra vez";
+            ver.hidden = false;
+            ver.onclick = () => {
+                cerrarInfo();
+                abrirModal(libros.indexOf(libro));
+            };
+            if (document.getElementById("info").classList.contains("activo")) lluviaDeCorazones(resultado);
+        }, sinMovimiento.matches ? 0 : 4100);
+    };
+}
+
+// =====================================================
+// ✨ AVISO DE VERSIÓN NUEVA
+// =====================================================
+
+let versionActual = null;
+
+// Compara la página publicada con la que se está usando; no hay que numerar versiones
+async function leerVersion(modo) {
+    const respuesta = await fetch(location.pathname, { cache: modo });
+    if (!respuesta.ok) throw new Error(respuesta.status);
+    return respuesta.text();
+}
+
+async function buscarVersionNueva() {
+    if (!location.protocol.startsWith("http")) return;
+    try {
+        // La primera lectura sale de la caché: es la versión que se ha abierto
+        versionActual ??= await leerVersion("force-cache");
+        if (await leerVersion("no-store") !== versionActual) {
+            document.getElementById("avisoVersion").hidden = false;
+        }
+    } catch { /* sin conexión: ya se mirará luego */ }
+}
+
+async function actualizarVersion() {
+    try { await leerVersion("reload"); } catch { /* se recarga igualmente */ }
+    location.reload();
+}
+
+// Al abrir, al volver a la app y cada 10 minutos
+window.addEventListener("load", buscarVersionNueva);
+document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) buscarVersionNueva();
+});
+setInterval(buscarVersionNueva, 10 * 60 * 1000);
+
+// =====================================================
+// 📺 EL PANEL DE EDICIÓN ES UN LIBRO ABIERTO
+// =====================================================
+
+(function () {
+    const modal = document.getElementById("modal");
+    const hoja = modal.querySelector(".modal-content");
+    const izquierda = modal.querySelector(".modal-body");
+    const notas = document.getElementById("modalNotas");
+
+    const crearDiv = clase => {
+        const d = document.createElement("div");
+        d.className = clase;
+        return d;
+    };
+    const marco = crearDiv("libro-marco");
+    const paginas = crearDiv("paginas");
+    const ficha = crearDiv("modal-body pagina-ficha");
+    const paginaNotas = crearDiv("pagina-notas notas-izq");
+    const paginaNotas2 = crearDiv("pagina-notas notas-der");
+
+    let rotulo = notas.previousElementSibling;
+    while (rotulo && rotulo.tagName !== "LABEL") rotulo = rotulo.previousElementSibling;
+    paginaNotas.append(...[rotulo, notas].filter(Boolean));
+
+    const notas2 = document.createElement("textarea");
+    notas2.id = "modalNotas2";
+    notas2.setAttribute("aria-label", "Más notas");
+    const rotulo2 = document.createElement("label");
+    rotulo2.className = "hueco-rotulo";    // invisible, para alinear las líneas de las dos páginas
+    rotulo2.setAttribute("aria-hidden", "true");
+    rotulo2.textContent = "\u00a0";
+    paginaNotas2.append(rotulo2, notas2);
+
+    // Desde "Favorito" en adelante, los campos van a la página derecha
+    const titulillo = document.createElement("h3");
+    titulillo.textContent = "Detalles";
+    ficha.append(titulillo);
+    let campo = izquierda.querySelector(".switch-favorito");
+    while (campo && campo.parentElement !== izquierda) campo = campo.parentElement;
+    while (campo) {
+        const siguiente = campo.nextElementSibling;
+        ficha.append(campo);
+        campo = siguiente;
+    }
+
+    // Esquina doblada para pasar de página
+    const doblez = document.createElement("button");
+    doblez.type = "button";
+    doblez.className = "doblez";
+
+    izquierda.before(marco);
+    paginas.append(izquierda, ficha, paginaNotas, paginaNotas2);
+    marco.append(paginas, doblez);
+
+    let pasando = [];
+
+    function mostrarPagina(lado, enNotas) {
+        paginas.classList.toggle(`${lado}-notas`, enNotas);
+    }
+
+    function rotularDoblez(enNotas) {
+        marco.classList.toggle("en-notas", enNotas);
+        doblez.textContent = enNotas ? "Ficha" : "Notas";
+        doblez.setAttribute("aria-label", enNotas ? "Volver a la ficha" : "Pasar a las notas");
+    }
+
+    function reiniciarPaginas() {
+        pasando.forEach(a => a.cancel());
+        pasando = [];
+        marco.querySelector(".hoja-volando")?.remove();
+        marco.classList.remove("girando");
+        mostrarPagina("izq", false);
+        mostrarPagina("der", false);
+        rotularDoblez(false);
+        ficha.scrollTop = paginaNotas.scrollTop = 0;
+    }
+
+    doblez.onclick = () => {
+        if (marco.querySelector(".hoja-volando")) return;
+        const aNotas = !marco.classList.contains("en-notas");
+        const terminar = () => {
+            rotularDoblez(aNotas);
+            mostrarPagina("izq", aNotas);
+            mostrarPagina("der", aNotas);
+            paginas.scrollTop = 0;
+        };
+        if (sinMovimiento.matches) return terminar();
+
+        if (window.innerWidth <= 760) {
+            terminar();
+            pasando = [paginas.animate([{ opacity: 0, transform: `translateX(${aNotas ? 40 : -40}px)` },
+                { opacity: 1, transform: "none" }], { duration: 350, easing: "ease-out" })];
+            return;
+        }
+
+        // La página que queda debajo cambia ya; la de enfrente, cuando la hoja llega
+        mostrarPagina(aNotas ? "der" : "izq", aNotas);
+        const volando = crearDiv(`hoja-volando ${aNotas ? "desde-der" : "desde-izq"}`);
+        marco.append(volando);
+        marco.classList.add("girando");    // la esquina se esconde mientras pasa la hoja
+        const giro = aNotas ? -180 : 180;
+        const vuelta = volando.animate(
+            [{ transform: "rotateY(0deg)" }, { transform: `rotateY(${giro}deg)` }],
+            { duration: 750, easing: "cubic-bezier(.45,0,.35,1)", fill: "forwards" });
+        pasando = [vuelta];
+        vuelta.onfinish = () => {
+            terminar();
+            const fundido = volando.animate(
+                [{ opacity: 1, transform: `rotateY(${giro}deg)` }, { opacity: 0, transform: `rotateY(${giro}deg)` }],
+                { duration: 200, fill: "forwards" });
+            pasando.push(fundido);
+            fundido.onfinish = () => {
+                volando.remove();
+                marco.classList.remove("girando");    // aparece ya en su nuevo lado
+            };
+        };
+    };
+
+    // Se recuerda desde dónde se ha abierto, para que el anime salga de ahí
+    let origen = null;
+    document.addEventListener("click", e => {
+        const desde = e.target.closest(".libro, #btnAgregar");
+        if (desde) origen = desde.getBoundingClientRect();
+    }, true);
+
+    let animaciones = [];
+
+    function abrirComoLibro() {
+        marcarAnimo();
+        animaciones.forEach(a => a.cancel());
+        animaciones = [];
+        hoja.querySelector(".tapa")?.remove();
+        hoja.classList.remove("abriendo", "cerrado");
+        reiniciarPaginas();
+        izquierda.scrollTop = paginas.scrollTop = 0;
+        const desde = origen;
+        origen = null;
+        return;
+
+        const enDosPaginas = window.innerWidth > 760;
+        const tapa = document.createElement("div");
+        tapa.className = "tapa";
+        const cara = document.createElement("div");
+        cara.className = "tapa-cara";
+        const dorso = document.createElement("div");
+        dorso.className = "tapa-dorso";
+        pintarPortada(cara, {
+            titulo: document.getElementById("modalTituloInput").value || "Nuevo anime",
+            color: ColorManager.get(),
+            caratula: borrador?.caratula
+        });
+        tapa.append(cara, dorso);
+        hoja.append(tapa);
+        hoja.classList.add("abriendo", "cerrado");
+
+        // 1) el anime cerrado sale de la balda hasta el centro
+        const ancho = hoja.offsetWidth, alto = hoja.offsetHeight;
+        const centrado = enDosPaginas ? "translateX(-25%)" : "none";
+        const cerrado = enDosPaginas ? "inset(-20px -20px -20px 50%)" : "inset(-20px)";
+        let salida = "translateY(60px) scale(0.6)";
+        if (desde) {
+            const escala = desde.height / alto;
+            const centroTapa = enDosPaginas ? ancho / 4 * escala : 0;
+            salida = `translate(${desde.left + desde.width / 2 - innerWidth / 2 - centroTapa}px, ` +
+                `${desde.top + desde.height / 2 - innerHeight / 2}px) scale(${escala})`;
+        }
+        const vuelo = 450, apertura = 800;
+
+        // 2) la tapa gira y la página izquierda solo se descubre por donde ella ya la cubre
+        const giro = enDosPaginas ? 180 : 105;
+        const pasos = Array.from({ length: 25 }, (_, i) => {
+            const t = i / 24;
+            const avance = (1 - Math.cos(Math.PI * t)) / 2;      // arranca y frena suave
+            const angulo = giro * avance;
+            const coseno = Math.cos(angulo * Math.PI / 180);
+            const izquierdaOculta = angulo <= 90 ? 50 : 50 + 50 * coseno;
+            return { t, angulo, avance, izquierdaOculta };
+        });
+
+        const salidaLibro = hoja.animate(
+            [{ transform: salida, clipPath: cerrado }, { transform: centrado, clipPath: cerrado }],
+            { duration: vuelo, easing: "cubic-bezier(.3,0,.2,1)" });
+        const abrirHoja = hoja.animate(
+            pasos.map(({ t, avance, izquierdaOculta }) => ({
+                offset: t,
+                transform: enDosPaginas ? `translateX(${-25 * (1 - avance)}%)` : "none",
+                clipPath: enDosPaginas ? `inset(-20px -20px -20px ${izquierdaOculta}%)` : "inset(-20px)"
+            })),
+            { duration: apertura, delay: vuelo, fill: "forwards" });
+        const girarTapa = tapa.animate(
+            pasos.map(({ t, angulo }) => ({
+                offset: t,
+                transform: `rotateY(${-angulo}deg)`,
+                opacity: enDosPaginas ? 1 : 1 - Math.max(0, t - 0.6) / 0.4
+            })),
+            { duration: apertura, delay: vuelo, fill: "both" });
+        salidaLibro.onfinish = () => hoja.classList.remove("cerrado");
+        // Pasada la vertical se ve el reverso: una hoja en blanco
+        const verDorso = dorso.animate(
+            [{ opacity: 0, offset: 0 }, { opacity: 0, offset: 0.5 }, { opacity: 1, offset: 0.5 }, { opacity: 1, offset: 1 }],
+            { duration: apertura, delay: vuelo, fill: "both" });
+        // La portada desaparece a la vez, para que no asome por detrás del reverso
+        const ocultarCara = cara.animate(
+            [{ opacity: 1, offset: 0 }, { opacity: 1, offset: 0.5 }, { opacity: 0, offset: 0.5 }, { opacity: 0, offset: 1 }],
+            { duration: apertura, delay: vuelo, fill: "both" });
+        animaciones = [salidaLibro, abrirHoja, girarTapa, verDorso, ocultarCara];
+        // En una sola página no hay reverso: la portada se ve hasta que se desvanece
+        if (!enDosPaginas) {
+            verDorso.cancel();
+            ocultarCara.cancel();
+        }
+
+        girarTapa.onfinish = () => {
+            // 3) la hoja en blanco se desvanece y aparecen los campos
+            const fundido = tapa.animate([{ opacity: enDosPaginas ? 1 : 0, transform: `rotateY(${-giro}deg)` },
+                { opacity: 0, transform: `rotateY(${-giro}deg)` }], { duration: 250, fill: "forwards" });
+            animaciones.push(fundido);
+            fundido.onfinish = () => {
+                tapa.remove();
+                abrirHoja.cancel();
+                hoja.classList.remove("abriendo");
+            };
+        };
+    }
+
+    let estabaAbierto = false;
+    new MutationObserver(() => {
+        const abierto = modal.classList.contains("activo");
+        // Si se cierra a media apertura, se deja como está y solo se desvanece
+        if (!abierto && estabaAbierto) animaciones.forEach(x => x.pause());
+        if (abierto && !estabaAbierto) abrirComoLibro();
+        estabaAbierto = abierto;
+    }).observe(modal, { attributes: true, attributeFilter: ["class"] });
+})();
+
+// =====================================================
+// 🥹 ÁNIMO: cómo te dejó cada anime
+// =====================================================
+
+const ANIMOS = (() => {
+    const t = "#2a0a52";                                   // el trazo de tu icono
+    const ojos = `<circle cx="11" cy="14" r="2" fill="${t}"/><circle cx="21" cy="14" r="2" fill="${t}"/>`;
+    const corazon = x => `<path fill="#f76b60" stroke-width="1.2" d="M${x} 17.500c-3-2-4.500-3.500-4.500-5.200a2.300 2.300 0 0 1 4.500-.8 2.300 2.300 0 0 1 4.500.8c0 1.700-1.500 3.200-4.500 5.200z"/>`;
+    return {
+        enamorada: ["Me enamoró", "#ffd9d4", corazon(10.500) + corazon(21.500) + `<path d="M11 21q5 5 10 0"/>`],
+        feliz: ["Me hizo feliz", "#ffe39a", `<path d="M8.500 14q2.500-3.500 5 0M18.500 14q2.500-3.500 5 0"/><path fill="#fffaf0" d="M10 19h12q-1 7-6 7t-6-7z"/>`],
+        llorando: ["Me hizo llorar", "#cfe3ff", ojos + `<path d="M11 24q5-5 10 0"/><path fill="#6fa8ef" stroke-width="1.2" d="M9 17q3 4 0 5.500-3-1.500 0-5.500zM23 17q3 4 0 5.500-3-1.500 0-5.500z"/>`],
+        shock: ["Me dejó en shock", "#e6d8ff", `<circle cx="11" cy="13" r="3" fill="#fffaf0"/><circle cx="21" cy="13" r="3" fill="#fffaf0"/><circle cx="11" cy="13" r=".8" fill="${t}"/><circle cx="21" cy="13" r=".8" fill="${t}"/><ellipse cx="16" cy="22.500" rx="3" ry="4" fill="${t}"/>`],
+        pensativa: ["Me hizo pensar", "#d9efd3", ojos + `<path d="M8 9q3-2 6 0M19 7.500q3-1 5 1M12 22q4-1.500 8-.5"/>`],
+        aburrida: ["Me aburrió", "#e6ddd1", `<path d="M8 14h6M18 14h6M12 23h8"/>`],
+        miedo: ["Me dio miedo", "#d5e4e0", `<circle cx="11" cy="14" r="2.800" fill="#fffaf0"/><circle cx="21" cy="14" r="2.800" fill="#fffaf0"/><circle cx="11" cy="14.500" r="1.200" fill="${t}"/><circle cx="21" cy="14.500" r="1.200" fill="${t}"/><path d="M8 9.500q2-3 6-2.500M24 9.500q-2-3-6-2.500M10 23.500l2-2 2 2 2-2 2 2 2-2 2 2"/>`],
+        enfadada: ["Me enfadó", "#ffc2a8", ojos + `<path d="M8 8.500l6 3M24 8.500l-6 3M11 23.500q5-4 10 0"/>`]
+    };
+})();
+
+function caraAnimo(clave, clase = "cara") {
+    const [nombre, color, rasgos] = ANIMOS[clave];
+    const caja = crear("span", "", clase);
+    caja.title = nombre;
+    caja.innerHTML = `<svg viewBox="0 0 32 32" role="img" aria-label="${nombre}" fill="none" stroke="#2a0a52" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="16" cy="16" r="14.5" fill="${color}" stroke-width="2.2"/>${rasgos}</svg>`;
+    return caja;
+}
+
+function marcarAnimo() {
+    document.querySelectorAll("#modalAnimos .animo").forEach(b =>
+        b.setAttribute("aria-pressed", String(b.dataset.animo === borrador?.animo)));
+    document.getElementById("nombreAnimo").textContent = ANIMOS[borrador?.animo]?.[0] || "Sin elegir";
+}
+
+// El selector va en la página de detalles, debajo de las estrellas
+(function () {
+    const zona = crear("div", "", "zona-animo");
+    const fila = crear("div");
+    fila.id = "modalAnimos";
+    const nombre = crear("p");
+    nombre.id = "nombreAnimo";
+
+    for (const clave of Object.keys(ANIMOS)) {
+        const b = crear("button", "", "animo");
+        b.type = "button";
+        b.dataset.animo = clave;
+        b.append(caraAnimo(clave));
+        b.onclick = () => {
+            borrador.animo = borrador.animo === clave ? "" : clave;    // otro toque lo quita
+            marcarAnimo();
+            animar(b, [{ transform: "scale(0.7) rotate(-12deg)" }, { transform: "scale(1)" }]);
+        };
+        fila.append(b);
+    }
+    zona.append(crear("label", "¿Cómo te dejó?"), fila, nombre);
+
+    let estrellas = document.getElementById("estrellas");
+    const pagina = estrellas.closest(".modal-body");
+    while (estrellas.parentElement !== pagina) estrellas = estrellas.parentElement;
+    estrellas.after(zona);
+})();
+
+// Años plegados (se recuerdan mientras la página esté abierta)
+const plegados = new Set();
+
+function hacerPlegable(encabezado, contenido, clave, alPlegar) {
+    const pintar = () => {
+        const cerrado = plegados.has(clave);
+        contenido.hidden = cerrado;
+        encabezado.classList.toggle("plegado", cerrado);
+        encabezado.setAttribute("aria-expanded", String(!cerrado));
+    };
+    const alternar = () => {
+        const abrir = plegados.delete(clave);
+        if (!abrir) plegados.add(clave);
+        pintar();
+        if (abrir) animar(contenido, [{ opacity: 0, transform: "translateY(-12px)" }, { opacity: 1, transform: "none" }], 300);
+        else alPlegar?.();
+    };
+
+    encabezado.classList.add("plegable");
+    encabezado.tabIndex = 0;
+    encabezado.setAttribute("role", "button");
+    encabezado.onclick = alternar;
+    encabezado.onkeydown = e => {
+        if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            alternar();
+        }
+    };
+    pintar();
+}
+
+function abrirListaLibros() {
+    const cuerpo = abrirInfo("📼 Todos mis animes");
+    if (!libros.length) return cuerpo.append(crear("p", "Todavía no hay animes"));
+
+    const grupos = {};
+    libros.forEach(l => (grupos[baldaDe(l)] ||= []).push(l.titulo));
+
+    Object.keys(grupos)
+        .sort(ordenarBaldas)
+        .forEach(anio => {
+            const lista = crear("ul");
+            grupos[anio].forEach(t => lista.append(crear("li", t)));
+            const encabezado = crear("h4", `${anio} (${grupos[anio].length})`);
+            cuerpo.append(encabezado, lista);
+            hacerPlegable(encabezado, lista, `lista-${anio}`);
+        });
+}
+
+function abrirGrafico() {
+    const cuerpo = abrirInfo("⭐ Animes por valoración");
+    const valores = [5, 4.5, 4, 3.5, 3, 2.5, 2, 1.5, 1, 0.5, 0];
+    const cuentas = valores.map(v => libros.filter(l => l.estado !== "Pendiente" && (l.valoracion || 0) === v).length);
+    const maximo = Math.max(1, ...cuentas);
+
+    valores.forEach((v, i) => {
+        const fila = crear("div", "", "fila-grafico");
+        const pista = crear("div", "", "pista");
+        const barra = crear("div", "", "barra");
+        barra.style.width = (cuentas[i] / maximo) * 100 + "%";
+        pista.append(barra);
+        fila.append(
+            crear("span", v ? `${v} ★` : "Sin valorar", "etiqueta"),
+            pista,
+            crear("span", cuentas[i], "cuenta")
+        );
+        cuerpo.append(fila);
+        animar(barra, [{ transform: "scaleX(0)" }, { transform: "scaleX(1)" }], 600);
+    });
+}
+
+document.querySelectorAll(".estadistica").forEach(tarjeta => {
+    tarjeta.addEventListener("keydown", e => {
+        if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            tarjeta.click();
+            tarjeta.blur();
+        }
+    });
+});
+document.addEventListener("keydown", e => {
+    if (e.key === "Escape") cerrarInfo();
+});
+
+// Abre y cierra el desplegable de portada con una transición de altura
+(function () {
+    const caja = document.querySelector(".portada-desplegable");
+    let animacion = null;
+
+    caja.querySelector("summary").addEventListener("click", e => {
+        if (sinMovimiento.matches) return;
+        e.preventDefault();
+
+        const abrir = !caja.open || caja.dataset.cerrando === "si";
+        const desde = caja.offsetHeight;
+        animacion?.cancel();
+
+        caja.open = false;
+        const cerrada = caja.offsetHeight;
+        caja.open = true;
+        const hasta = abrir ? caja.offsetHeight : cerrada;
+
+        caja.dataset.cerrando = abrir ? "no" : "si";
+        caja.style.overflow = "hidden";
+        animacion = caja.animate(
+            { height: [desde + "px", hasta + "px"] },
+            { duration: 300, easing: "ease-in-out" }
+        );
+        animacion.onfinish = () => {
+            caja.open = abrir;
+            caja.dataset.cerrando = "no";
+            caja.style.overflow = "";
+        };
+    });
+})();
+
+// Etiquetas marcadas en el filtro
+const etiquetasFiltro = new Set();
+const MAX_ETIQUETAS = 6;
+let verTodasEtiquetas = false;
+
+function pintarFiltroEtiquetas() {
+    const nombres = [...new Set(libros.flatMap(l => l.etiquetas || []))]
+        .sort((a, b) => a.localeCompare(b, "es"));
+    etiquetasFiltro.forEach(e => { if (!nombres.includes(e)) etiquetasFiltro.delete(e); });
+
+    // Primero las marcadas y después las más usadas
+    const usos = n => libros.filter(l => l.etiquetas?.includes(n)).length;
+    const ordenadas = [...nombres].sort((a, b) =>
+        etiquetasFiltro.has(b) - etiquetasFiltro.has(a) || usos(b) - usos(a));
+    const limite = Math.max(MAX_ETIQUETAS, etiquetasFiltro.size);
+    const visibles = verTodasEtiquetas ? ordenadas : ordenadas.slice(0, limite);
+
+    const crearChip = (texto, alPulsar) => {
+        const chip = crear("button", texto, "chip-filtro");
+        chip.type = "button";
+        chip.onclick = () => {
+            alPulsar();
+            renderizar();
+        };
+        return chip;
+    };
+
+    const chips = visibles.map(nombre => {
+        const chip = crearChip(nombre, () => {
+            if (!etiquetasFiltro.delete(nombre)) etiquetasFiltro.add(nombre);
+        });
+        chip.setAttribute("aria-pressed", String(etiquetasFiltro.has(nombre)));
+        return chip;
+    });
+
+    if (ordenadas.length > limite) {
+        const texto = verTodasEtiquetas ? "Ver menos" : `+${ordenadas.length - limite} más`;
+        chips.push(crearChip(texto, () => verTodasEtiquetas = !verTodasEtiquetas));
+    }
+
+    // Se apunta dónde estaba cada pastilla para deslizarla hasta su nuevo sitio
+    const zona = document.getElementById("filtroEtiquetas");
+    const antes = new Map([...zona.children].map(c => [c.textContent, c.getBoundingClientRect()]));
+    const conFoco = zona.contains(document.activeElement) ? document.activeElement.textContent : null;
+
+    zona.replaceChildren(...chips);
+
+    chips.forEach(chip => {
+        if (chip.textContent === conFoco) chip.focus({ preventScroll: true });
+        if (!antes.size) return; // primera carga: sin animación
+
+        const viejo = antes.get(chip.textContent);
+        if (!viejo) {
+            animar(chip, [{ opacity: 0, transform: "scale(0.6)" }, { opacity: 1, transform: "scale(1)" }], 300);
+            return;
+        }
+        const nuevo = chip.getBoundingClientRect();
+        const x = viejo.left - nuevo.left;
+        const y = viejo.top - nuevo.top;
+        if (x || y) {
+            animar(chip, [{ transform: `translate(${x}px, ${y}px)` }, { transform: "translate(0, 0)" }], 450);
+        }
+    });
+}
+
+// =====================================================
+// Transición de los animes al filtrar o recolocar
+// =====================================================
+
+// Dónde está cada anime antes de volver a pintar la estantería
+function fotografiarLibros() {
+    return new Map([...document.querySelectorAll("#estanteria .libro")]
+        .map(el => [el.libroRef, { el, caja: el.getBoundingClientRect() }]));
+}
+
+// Copia del anime que se desvanece donde estaba
+function despedirLibro({ el, caja }) {
+    if (sinMovimiento.matches || caja.bottom < 0 || caja.top > innerHeight) return;
+
+    // El envoltorio con clase "balda" hace que la copia conserve su aspecto
+    const fantasma = document.createElement("div");
+    fantasma.className = "balda fantasma";
+    Object.assign(fantasma.style, {
+        left: caja.left + "px", top: caja.top + "px",
+        width: caja.width + "px", height: caja.height + "px"
+    });
+    fantasma.append(el);
+    document.body.append(fantasma);
+
+    el.animate(
+        [{ opacity: 1, transform: "scale(1)" }, { opacity: 0, transform: "translateY(20px) scale(0.6)" }],
+        { duration: 250, easing: "ease-in", fill: "forwards" }
+    ).onfinish = () => fantasma.remove();
+}
+
+function moverLibros(antes) {
+    if (!antes.size || document.body.classList.contains("entrando")) return;
+
+    const quedan = new Set();
+    document.querySelectorAll("#estanteria .libro").forEach(el => {
+        quedan.add(el.libroRef);
+        const viejo = antes.get(el.libroRef);
+        if (!viejo) {
+            animar(el, [{ opacity: 0, transform: "scale(0.6)" }, { opacity: 1, transform: "scale(1)" }], 350);
+            return;
+        }
+        const caja = el.getBoundingClientRect();
+        const x = viejo.caja.left - caja.left;
+        const y = viejo.caja.top - caja.top;
+        if (Math.abs(x) > 1 || Math.abs(y) > 1) {
+            animar(el, [{ transform: `translate(${x}px, ${y}px)` }, { transform: "translate(0, 0)" }], 400);
+        }
+    });
+
+    antes.forEach((datos, libro) => { if (!quedan.has(libro)) despedirLibro(datos); });
+}
+
+function renderizar() {
+    const foto = fotografiarLibros();
+    pintarFiltroEtiquetas();
+
+    actualizarEstadisticas();
+
+    const estanteria = document.getElementById("estanteria");
+    estanteria.innerHTML = "";
+
+    const filtro = document.getElementById("filtro")?.value.toLowerCase() || "";
+    const soloFavs = document.getElementById("soloFavoritos").checked;
+
+
+    let grupos = {};
+
+    libros.forEach((libro, index) => {
+
+        if (soloFavs && !libro.favorito) return;
+        // Con varias marcadas, vale cualquiera de ellas
+        if (etiquetasFiltro.size && !libro.etiquetas?.some(e => etiquetasFiltro.has(e))) return;
+
+        if (
+            !libro.titulo.toLowerCase().includes(filtro) &&
+            !libro.autor.toLowerCase().includes(filtro) &&
+            !(libro.anio || "").toString().includes(filtro) &&
+            !`${libro.notas || ""} ${libro.notas2 || ""}`.toLowerCase().includes(filtro) &&
+            !(libro.etiquetas || []).join(" ").toLowerCase().includes(filtro)
+        ) return;
+
+        const anio = baldaDe(libro);
+        if (!grupos[anio]) grupos[anio] = [];
+
+        grupos[anio].push({ ...libro, index });
+    });
+
+    const aniosOrdenados = Object.keys(grupos).sort(ordenarBaldas);
+
+    const visibles = new Set(Object.values(grupos).flat().map(l => libros[l.index]));
+    seleccion.forEach(l => { if (!visibles.has(l)) seleccion.delete(l); });
+    actualizarBarra();
+
+    aniosOrdenados.forEach(anio => {
+
+        const titulo = document.createElement("h2");
+        titulo.textContent = anio;
+        estanteria.appendChild(titulo);
+
+        if (anio === "Pendientes") {
+            const boton = crear("button", "¿Qué leo ahora?", "boton-ruleta");
+            const signo = crear("span", "?", "signo");
+            signo.setAttribute("aria-hidden", "true");
+            boton.prepend(signo);
+            boton.type = "button";
+            boton.onclick = abrirRuleta;
+            // Título y botón comparten fila
+            const cabecera = crear("div", "", "cabecera-balda");
+            cabecera.append(titulo, boton);
+            estanteria.appendChild(cabecera);
+        }
+
+        const balda = document.createElement("div");
+        balda.className = "balda";
+        estanteria.appendChild(balda);
+
+        grupos[anio]
+            .forEach(libro => {
+
+                const div = document.createElement("div");
+                div.className = "libro";
+
+                div.style.background = libro.color;
+
+
+
+                div.style.color = colorTextoAutomatico(libro.color);
+                div.appendChild(crear("span", libro.titulo, "lomo-titulo"));
+
+                if (libro.favorito) div.classList.add("favorito");
+
+                // ======================
+                // PORTADA AUTOMÁTICA
+                // ======================
+                if (libro.buscandoPortada) {
+                    div.classList.add("buscando-portada");
+                }
+
+                if (libro.caratula) {
+                    div.classList.add("con-portada");
+
+                    const img = document.createElement("img");
+                    img.className = "portada-img";
+                    img.src = libro.caratula;
+                    img.alt = libro.titulo;
+                    // Si la imagen no carga, se elimina y queda visible el lomo de color de debajo
+                    img.onerror = () => {
+                        img.remove();
+                        div.classList.remove("con-portada");
+                    };
+                    div.appendChild(img);
+                }
+
+                // ======================
+                // CLICK MODAL
+                // ======================
+
+                const original = libros[libro.index];
+                div.libroRef = original;
+                if (ANIMOS[libro.animo]) div.append(caraAnimo(libro.animo, "cara cara-lomo"));
+                if (seleccion.has(original)) div.classList.add("marcado");
+
+                div.onclick = e => {
+                    if (e.ctrlKey || e.metaKey || e.altKey) {
+                        e.preventDefault();
+                        alternarSeleccion(original, div);
+                    } else {
+                        abrirModal(libro.index);
+                    }
+                };
+                // En Mac, Ctrl+clic llega como menú contextual
+                div.oncontextmenu = e => {
+                    if (!e.ctrlKey) return;
+                    e.preventDefault();
+                    alternarSeleccion(original, div);
+                };
+
+                div.tabIndex = 0;
+                div.setAttribute("role", "button");
+                div.setAttribute("aria-label", libro.titulo);
+                div.onkeydown = e => {
+                    if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        abrirModal(libro.index);
+                        document.getElementById("modalTituloInput").focus();
+                    }
+                };
+
+                // ======================
+                // TOOLTIP VALORACIÓN
+                // ======================
+                const tooltip = document.createElement("div");
+                tooltip.className = "tooltip";
+
+                const val = libro.valoracion || 0;
+
+                if (val > 0) {
+                    // Solo las estrellas llenas y la media, sin las vacías
+                    tooltip.append(...crearEstrellas(val, Math.ceil(val)));
+                } else {
+                    tooltip.append("Sin valorar");
+                }
+
+                if (libro.estado) tooltip.append(" · " + libro.estado);
+                if (libro.etiquetas?.length) tooltip.append(" · " + libro.etiquetas.join(", "));
+
+                div.appendChild(tooltip);
+
+                // ======================
+                // DRAG & DROP
+                // ======================
+                div.draggable = true;
+
+                div.dataset.id = libro.id;
+
+                div.ondragstart = (e) => {
+                    dragIndex = libro.index;
+                    div.classList.add("dragging");
+                    e.dataTransfer.effectAllowed = "move";
+                };
+
+                div.ondragend = () => {
+                    div.classList.remove("dragging");
+                    document.querySelectorAll(".libro").forEach(l => l.classList.remove("over-before", "over-after"));
+                    dragIndex = null;
+                };
+
+                div.ondragover = (e) => {
+                    e.preventDefault();
+
+                    // No marcar el propio libro que se está arrastrando
+                    if (dragIndex === null || dragIndex === libro.index) return;
+
+                    document.querySelectorAll(".libro").forEach(l => l.classList.remove("over-before", "over-after", "over-cross-anio"));
+
+                    const rect = div.getBoundingClientRect();
+                    const x = e.clientX - rect.left;
+                    const percent = x / rect.width;
+
+                    // Indicador visual claro de si se insertará antes o después
+                    div.classList.add(percent < 0.5 ? "over-before" : "over-after");
+
+                    // Si el anime viene de otro año, marco también que va a cambiar de balda
+                    if (libros[dragIndex] && baldaDe(libros[dragIndex]) !== baldaDe(libro)) {
+                        div.classList.add("over-cross-anio");
+                    }
+                };
+
+                div.ondragleave = () => {
+                    div.classList.remove("over-before", "over-after", "over-cross-anio");
+                };
+
+                div.ondrop = (e) => {
+                    e.preventDefault();
+
+                    document.querySelectorAll(".libro").forEach(l => l.classList.remove("over-before", "over-after", "over-cross-anio"));
+
+                    if (dragIndex === null) return;
+
+                    const targetIndex = libro.index;
+                    if (dragIndex === targetIndex) return;
+
+                    const libroArrastrado = libros[dragIndex];
+                    const libroObjetivo = libros[targetIndex];
+
+                    // Al soltarlo en otra balda, el anime adopta su año o pasa a pendiente
+                    if (baldaDe(libroArrastrado) !== baldaDe(libroObjetivo)) {
+                        if (libroObjetivo.estado === "Pendiente") {
+                            libroArrastrado.estado = "Pendiente";
+                        } else {
+                            if (libroArrastrado.estado === "Pendiente") libroArrastrado.estado = "Visto";
+                            libroArrastrado.anio = libroObjetivo.anio;
+                            delete libroArrastrado.eraPendiente;
+                        }
+                    }
+
+                    const rect = div.getBoundingClientRect();
+                    const x = e.clientX - rect.left;
+                    const percent = x / rect.width;
+                    const insertarDespues = percent >= 0.5;
+
+                    // Saco el anime arrastrado del array...
+                    const [temp] = libros.splice(dragIndex, 1);
+
+                    // ...y recalculo dónde quedó el anime objetivo tras el hueco.
+                    // Esto evita el clásico "off-by-one" de los reordenamientos con splice.
+                    let nuevoIndex = libros.indexOf(libroObjetivo);
+                    if (insertarDespues) nuevoIndex += 1;
+
+                    libros.splice(nuevoIndex, 0, temp);
+
+                    guardar();
+                    renderizar();
+                };
+
+            balda.appendChild(div);
+
+            });
+    });
+
+    moverLibros(foto);
+}
+
+// =====================================================
+// ➕ LIBRO
+// =====================================================
+
+function agregarLibro() {
+    modoCreacion = true;
+    libroActual = null;
+    borrador = { valoracion: 0, caratula: null, caratulaBuscada: false };
+    portadaTocada = false;
+
+    document.getElementById("modal").classList.add("activo");
+    document.getElementById("modalTitulo").textContent = "Nuevo anime";
+
+    document.getElementById("modalTituloInput").value = "";
+    document.getElementById("modalAutor").value = "";
+    document.getElementById("modalAnio").value = "";
+    document.getElementById("favorito").checked = false;
+    document.getElementById("modalNotas").value = "";
+    document.getElementById("modalNotas2").value = "";
+    document.getElementById("modalEstado").value = "Visto";
+    ponerEtiquetas([]);
+
+    ColorManager.reset(true);
+    actualizarPortadaModal();
+
+    actualizarEstrellasUI(0);
+    inicializarEstrellas();
+}
+
+// Refleja en el modal la portada actual (del anime que se edita, o la que
+// se ha buscado para el anime nuevo que se está creando)
+function actualizarPortadaModal() {
+    const img = document.getElementById("portadaPreview");
+    const estado = document.getElementById("portadaEstado");
+    const desplegable = document.querySelector(".portada-desplegable");
+
+    const caratula = borrador?.caratula;
+    document.getElementById("btnQuitarPortada").hidden = !caratula;
+
+    if (caratula) {
+        img.src = caratula;
+        img.style.display = "inline-block";
+        estado.textContent = "";
+        desplegable.open = true;
+    } else {
+        img.style.display = "none";
+        estado.textContent = "Sin portada";
+        // No lo cerramos aquí: si el usuario lo abrió a mano, que se quede
+        // abierto aunque la búsqueda no encuentre nada o se quite la portada.
+    }
+}
+
+async function buscarPortadaManual() {
+    const titulo = document.getElementById("modalTituloInput").value.trim();
+    const autor = document.getElementById("modalAutor").value.trim();
+
+    if (!titulo) {
+        alert("Escribe primero el título");
+        return;
+    }
+
+    document.getElementById("portadaPreview").style.display = "none";
+    document.getElementById("portadaEstado").textContent = "Buscando...";
+
+    const miBorrador = borrador;
+    let url = null;
+    let noMarcarBuscada = false;
+    let mensajeError = "No se encontró portada";
+
+    try {
+        url = await buscarPortada(titulo, autor);
+    } catch (err) {
+        noMarcarBuscada = !!err.rateLimited || !!err.servidorCaido;
+        if (err.rateLimited) {
+            mensajeError = "AniList ha limitado las búsquedas, espera un minuto";
+        } else if (err.servidorCaido) {
+            mensajeError = "AniList no responde ahora mismo, prueba en un rato";
+        } else {
+            mensajeError = "Error buscando portada";
+        }
+        console.error("Error buscando portada:", err);
+    }
+
+    // Se cerró el modal o se abrió otro anime mientras buscaba
+    if (borrador !== miBorrador) return;
+
+    borrador.caratula = url;
+    borrador.caratulaBuscada = !noMarcarBuscada;
+    portadaTocada = true;
+
+    actualizarPortadaModal();
+
+    if (!url) {
+        document.getElementById("portadaEstado").textContent = mensajeError;
+    }
+}
+
+function quitarPortada() {
+    borrador.caratula = null;
+    borrador.caratulaBuscada = true;
+    portadaTocada = true;
+    actualizarPortadaModal();
+}
+
+// ======================
+// SUBIR PORTADA PROPIA
+// ======================
+
+function subirPortada() {
+    document.getElementById("portadaArchivo").click();
+}
+
+// Reduce la imagen antes de guardarla, para no llenar el localStorage
+// del navegador con fotos a resolución completa.
+function redimensionarImagen(file, maxAncho = 300) {
+    return new Promise((resolve, reject) => {
+        const lector = new FileReader();
+
+        lector.onload = (e) => {
+            const img = new Image();
+
+            img.onload = () => {
+                const escala = Math.min(1, maxAncho / img.width);
+                const canvas = document.createElement("canvas");
+                canvas.width = img.width * escala;
+                canvas.height = img.height * escala;
+
+                const ctx = canvas.getContext("2d");
+                ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+                resolve(canvas.toDataURL("image/jpeg", 0.85));
+            };
+
+            img.onerror = () => reject(new Error("No se pudo leer la imagen"));
+            img.src = e.target.result;
+        };
+
+        lector.onerror = () => reject(new Error("No se pudo leer el archivo"));
+        lector.readAsDataURL(file);
+    });
+}
+
+window.addEventListener("DOMContentLoaded", () => {
+    document.getElementById("portadaArchivo").addEventListener("change", async function (event) {
+        const file = event.target.files[0];
+        if (!file) return;
+
+        if (!file.type.startsWith("image/")) {
+            alert("Elige un archivo de imagen");
+            event.target.value = "";
+            return;
+        }
+
+        document.getElementById("portadaEstado").textContent = "Procesando imagen...";
+
+        const miBorrador = borrador;
+
+        try {
+            const dataUrl = await redimensionarImagen(file, 300);
+
+            if (borrador === miBorrador) {
+                borrador.caratula = dataUrl;
+                borrador.caratulaBuscada = true;
+                portadaTocada = true;
+            }
+
+            actualizarPortadaModal();
+
+        } catch (err) {
+            console.error("Error procesando la imagen:", err);
+            alert("No se pudo procesar la imagen");
+            document.getElementById("portadaEstado").textContent = "";
+        }
+
+        event.target.value = "";
+    });
+});
+
+function exportarLibros() {
+    const reglas = leerReglas();
+    const copia = libros.map(l => {
+        const suyas = l.etiquetas.filter(e => reglas[e]);
+        return suyas.length
+            ? { ...l, reglasEtiquetas: Object.fromEntries(suyas.map(e => [e, reglas[e]])) }
+            : l;
+    });
+    const dataStr = JSON.stringify(copia, null, 2);
+    const blob = new Blob([dataStr], { type: "application/json" });
+
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "mis_libros.json";
+    a.click();
+
+    URL.revokeObjectURL(url);
+
+    recordar("anime_ultimaCopia", Date.now());
+    document.getElementById("avisoCopia").hidden = true;
+}
+
+function importarLibros() {
+    document.getElementById("inputArchivo").click();
+}
+
+// ⚠️ FIX IMPORTANTE
+window.addEventListener("DOMContentLoaded", () => {
+    document.getElementById("inputArchivo").addEventListener("change", function (event) {
+        const file = event.target.files[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+
+        reader.onload = function (e) {
+            try {
+                const data = JSON.parse(e.target.result);
+
+                if (!Array.isArray(data)) {
+                    alert("Archivo no válido");
+                    return;
+                }
+
+                const valido = data.every(l =>
+                    l && typeof l === "object" &&
+                    typeof l.titulo === "string" && l.titulo.trim()
+                );
+
+                if (!valido) {
+                    alert("Archivo no válido: todos los animes necesitan un título. No se ha cambiado nada.");
+                    return;
+                }
+
+                if (!confirm(`Se reemplazarán tus ${libros.length} animes por los ${data.length} del archivo. ¿Continuar?`)) return;
+
+                const anteriores = libros;
+                const reglas = leerReglas();
+                libros = data.map(normalizarLibro);
+                libros.forEach(l => {
+                    Object.assign(reglas, l.reglasEtiquetas);
+                    if (l.reglaEtiqueta && l.etiquetas[0]) reglas[l.etiquetas[0]] = l.reglaEtiqueta;
+                    delete l.reglasEtiquetas;
+                    delete l.reglaEtiqueta;
+                });
+                recordar("anime_etiquetas", JSON.stringify(reglas));
+                guardar();
+                renderizar();
+
+                ofrecerDeshacer(`Importados ${libros.length} animes`, () => libros = anteriores);
+
+            } catch {
+                alert("Error al leer archivo");
+            }
+        };
+
+        reader.readAsText(file);
+        // Permite volver a elegir el mismo archivo
+        event.target.value = "";
+    });
+});
+
+// =====================================================
+// ✏️ MODAL
+// =====================================================
+
+function abrirModal(index) {
+    modoCreacion = false; // FIX: si venías de "Añadir anime" y cerraste sin guardar, esto evita duplicados
+    libroActual = index;
+    const libro = libros[index];
+    borrador = { ...libro, valoracion: libro.valoracion || 0 };
+    portadaTocada = false;
+
+    document.getElementById("modal").classList.add("activo");
+    document.getElementById("modalTitulo").textContent = "Editar anime";
+
+    document.getElementById("modalTituloInput").value = libro.titulo;
+    document.getElementById("modalAutor").value = libro.autor;
+    document.getElementById("modalAnio").value = libro.anio;
+    document.getElementById("favorito").checked = libro.favorito;
+
+    document.getElementById("modalNotas").value = libro.notas || "";
+    document.getElementById("modalNotas2").value = libro.notas2 || "";
+    document.getElementById("modalEstado").value = libro.estado || "Visto";
+    ponerEtiquetas(libro.etiquetas);
+
+    ColorManager.set(libro.color);
+    actualizarPortadaModal();
+
+    actualizarEstrellasUI(borrador.valoracion);
+    inicializarEstrellas();
+}
+
+function cerrarModal() {
+    document.getElementById("sugerencias").replaceChildren();
+    document.getElementById("modal").classList.remove("activo");
+    modoCreacion = false; // FIX: cancelar "Añadir anime" no debe dejar el flag activado
+    libroActual = null;
+    borrador = null;
+}
+
+// =====================================================
+// 💾 GUARDAR CAMBIOS
+// =====================================================
+
+function guardarCambios() {
+
+    let libroGuardado;
+
+    anadirEtiqueta();
+    const titulo = document.getElementById("modalTituloInput").value.trim();
+
+    if (!titulo) {
+        alert("Debes indicar un título");
+        return;
+    }
+
+    if (modoCreacion) {
+
+        const nuevoLibro = {
+            id: Date.now() + "-" + Math.random().toString(36).slice(2, 8),
+            titulo,
+            autor: document.getElementById("modalAutor").value,
+            anio: document.getElementById("modalAnio").value,
+            favorito: document.getElementById("favorito").checked,
+            color: ColorManager.get(),
+            ancho: Math.floor(Math.random() * 20) + 30,
+            valoracion: borrador.valoracion,
+            notas: document.getElementById("modalNotas").value,
+            notas2: document.getElementById("modalNotas2").value,
+            animo: borrador.animo || "",
+            estado: document.getElementById("modalEstado").value,
+            etiquetas: [...borrador.etiquetas],
+            caratula: borrador.caratula,
+            // Si ya se eligió o quitó a mano en el modal, no la busques otra vez sola
+            caratulaBuscada: !!borrador.caratula || (portadaTocada && borrador.caratulaBuscada),
+        };
+
+        const etiqueta = document.getElementById("modalEtiqueta").value.trim();
+        aplicarEtiquetas(nuevoLibro, nuevoLibro.etiquetas);
+        libros.push(nuevoLibro);
+        libroGuardado = nuevoLibro;
+
+        modoCreacion = false;
+
+    } else {
+
+        const libro = libros[libroActual];
+        const tituloAnterior = libro.titulo;
+        const autorAnterior = libro.autor;
+
+        libro.titulo = titulo;
+        libro.autor = document.getElementById("modalAutor").value;
+        libro.anio = document.getElementById("modalAnio").value;
+        libro.favorito = document.getElementById("favorito").checked;
+        libro.color = ColorManager.get();
+        libro.notas = document.getElementById("modalNotas").value;
+        libro.notas2 = document.getElementById("modalNotas2").value;
+        libro.animo = borrador.animo || "";
+
+        libro.valoracion = borrador.valoracion;
+        libro.estado = document.getElementById("modalEstado").value;
+
+        // Al poner etiquetas nuevas, el anime adopta sus reglas
+        const nuevas = borrador.etiquetas.filter(e => !libro.etiquetas.includes(e));
+        libro.etiquetas = [...borrador.etiquetas];
+        aplicarEtiquetas(libro, nuevas);
+
+        if (portadaTocada) {
+            libro.caratula = borrador.caratula;
+            libro.caratulaBuscada = borrador.caratulaBuscada;
+        }
+
+        // Si cambió el título o el autor, se busca otra portada,
+        // salvo que sea una imagen subida o la acabes de elegir
+        const portadaSubida = libro.caratula?.startsWith("data:");
+        const datosCambiados = libro.titulo !== tituloAnterior || libro.autor !== autorAnterior;
+
+        if (datosCambiados && !portadaSubida && !portadaTocada) {
+            libro.caratulaBuscada = false;
+        }
+
+        libroGuardado = libro;
+    }
+
+    guardar();
+    cerrarModal();
+    renderizar();
+
+    // Búsqueda automática de portada (solo si no se ha buscado ya para este título/autor)
+    if (!libroGuardado.caratulaBuscada) {
+        buscarPortadaYActualizar(libroGuardado);
+    }
+}
+
+// =====================================================
+// 🗑 BORRAR
+// =====================================================
+
+function borrarLibro() {
+    // FIX: si estás creando un anime nuevo (libroActual === null),
+    // splice(null, 1) borraba por error el primer anime de la lista.
+    if (modoCreacion || libroActual === null) {
+        cerrarModal();
+        return;
+    }
+
+    if (confirm("¿Seguro que quieres borrar este anime?")) {
+        const posicion = libroActual;
+        const [borrado] = libros.splice(posicion, 1);
+        guardar();
+        ofrecerDeshacer(`Has borrado «${borrado.titulo}»`, () => libros.splice(posicion, 0, borrado));
+        cerrarModal();
+        renderizar();
+    }
+}
+
+// =====================================================
+// 🚀 INIT
+// =====================================================
+
+window.addEventListener("DOMContentLoaded", () => {
+    cargar();
+    ColorManager.init();
+    renderizar();
+});
+
+// botones
+document.getElementById("btnAgregar").onclick = agregarLibro;
+document.getElementById("filtro").addEventListener("input", renderizar);
+document.addEventListener("keydown", e => {
+    if (e.key !== "Escape") return;
+    if (borrador) cerrarModal();
+    else if (document.getElementById("modalLote").classList.contains("activo")) cerrarLote();
+    else if (seleccion.size) limpiarSeleccion();
+});
+document.getElementById("soloFavoritos").addEventListener("change", renderizar);
+// =====================================================
+// 🖌️ ICONOS PROPIOS (sustituyen a los emojis de la interfaz)
+// =====================================================
+(function () {
+    const f = 'fill="rgba(255,46,166,.45)"'; // relleno rosa neón
+    const corazon = `<path ${f} d="M12 20C5 15 3 12 3 8.5 3 6 5 4 7.5 4c2 0 3.5 1 4.5 3 1-2 2.500-3 4.500-3C19 4 21 6 21 8.500 21 12 19 15 12 20z"/>`;
+    const destello = `<path ${f} d="M12 3l2.200 6.800L21 12l-6.800 2.200L12 21l-2.200-6.800L3 12l6.800-2.200z"/>`;
+    const dibujos = {
+        "🏷": `<path ${f} d="M3 3h8l10 10-8 8L3 11z"/><circle cx="7.500" cy="7.500" r="1"/>`,
+        "☁": `<path ${f} d="M7 18a4 4 0 0 1-.5-8 6 6 0 0 1 11.500 1.500A3.300 3.300 0 0 1 17.500 18z"/>`,
+        "🌙": `<path ${f} d="M20 14.500A8.500 8.500 0 1 1 9.500 4a7 7 0 0 0 10.500 10.500z"/>`,
+        "☀": `<circle ${f} cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>`,
+        "📺": `<path ${f} d="M12 6C9 4 6 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1z"/><path d="M12 6v14"/>`,
+        "☕": `<path ${f} d="M4 9h12v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M16 11h1.500a2.500 2.500 0 0 1 0 5H16M8 3v3M12 3v3"/>`,
+        "💿": `<circle ${f} cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.500"/><path d="M12 6a6 6 0 0 0-6 6M12 18a6 6 0 0 0 6-6"/>`,
+        "📼": `<path ${f} d="M4 4h4v16H4zM9 7h4v13H9z"/><path d="M14.500 6l4-1 3 14-4 1z"/>`,
+        "⭐": `<path ${f} d="M12 3l2.700 5.600 6.100.8-4.500 4.200 1.200 6.100L12 16.700l-5.500 3 1.200-6.100-4.500-4.200 6.100-.8z"/>`,
+        "❤": corazon, "💛": corazon, "✨": destello,
+        "＋": '<path d="M12 5v14M5 12h14"/>',
+        "✏": `<path ${f} d="M4 20l1-5L16 4l4 4L9 19z"/>`,
+        "✖": '<path d="M6 6l12 12M18 6L6 18"/>', "❌": '<path d="M6 6l12 12M18 6L6 18"/>',
+        "💾": `<path ${f} d="M12 3v12m-5-5 5 5 5-5"/><path d="M4 16v4h16v-4"/>`,
+        "📂": `<path ${f} d="M3 6h6l2 2h10v11H3z"/>`,
+        "🔍": `<circle ${f} cx="10" cy="10" r="6"/><path d="M15 15l5 5"/>`,
+        "📤": '<path d="M12 16V4m-5 5 5-5 5 5M4 16v4h16v-4"/>',
+        "🚫": '<circle cx="12" cy="12" r="8"/><path d="M6.500 6.500l11 11"/>',
+        "🗑": `<path ${f} d="M6 7h12l-1 13H7z"/><path d="M4 7h16M9 7V4h6v3"/>`,
+        "↩": '<path d="M9 5 4 10l5 5M4 10h10a6 6 0 0 1 0 12h-2"/>',
+        "⚙": `<path d="M4 7h16M4 17h16"/><circle ${f} cx="9" cy="7" r="3"/><circle ${f} cx="15" cy="17" r="3"/>`,
+        "🔑": `<circle ${f} cx="8" cy="12" r="4.500"/><path d="M12.500 12H21v4M17 12v3"/>`,
+        "✅": '<path d="M4 13l5 5L20 6"/>',
+        "⏸": '<path d="M8 5v14M16 5v14"/>', "▶": `<path ${f} d="M7 4l12 8-12 8z"/>`,
+    };
+    const patron = new RegExp(`(${Object.keys(dibujos).join("|")})\uFE0F?`, "u");
+    // Solo en textos de la interfaz: los títulos y notas de tus animes no se tocan
+    const zonas = "h1, h3:not(#carruselTitulo), h4:not(.plegable), button, .estadistica-icono, .mas, .aviso span, .ajuste-estado, .vacio-icono, .particula";
+
+    function crearIcono(emoji) {
+        const caja = document.createElement("span");
+        caja.className = "icono";
+        caja.setAttribute("aria-hidden", "true");
+        caja.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${dibujos[emoji]}</svg>`;
+        return caja;
+    }
+
+    function pintarIconos() {
+        const textos = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+        const pendientes = [];
+        while (textos.nextNode()) {
+            const nodo = textos.currentNode;
+            if (patron.test(nodo.textContent) && nodo.parentElement.closest(zonas)) pendientes.push(nodo);
+        }
+        pendientes.forEach(nodo => {
+            const partes = nodo.textContent.split(new RegExp(patron, "gu"));
+            // Las posiciones impares son los emojis encontrados
+            nodo.replaceWith(...partes.map((t, i) => i % 2 ? crearIcono(t) : t));
+        });
+    }
+
+    pintarIconos();
+    new MutationObserver(pintarIconos).observe(document.body, { childList: true, subtree: true, characterData: true });
+})();
+</script>
+
+
+
+<script type="module">
+// =====================================================
+// ☁ CUENTA Y SINCRONIZACIÓN CON FIREBASE
+// =====================================================
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged }
+    from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+import { getFirestore, collection, doc, writeBatch, onSnapshot, getDocsFromServer, getDocFromServer, deleteField }
+    from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
+// Estos datos son públicos: quien protege tus animes son las reglas de Firestore
+const app = initializeApp({
+    apiKey: "AIzaSyC3b4hDND0T0b9O0ZS-zPRwsfL-_H5r9dM",
+    authDomain: "mi-videoclub.firebaseapp.com",
+    projectId: "mi-videoclub",
+    storageBucket: "mi-videoclub.firebasestorage.app",
+    messagingSenderId: "412502838032",
+    appId: "1:412502838032:web:c2c15237a4dd9a36273395"
+});
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+let usuario = null;
+let estado = "";
+let listo = false;          // ya se ha hecho la primera carga
+let temporizador = null;
+let parar = [];
+let nube = new Map();       // id -> libro tal como está en la nube
+let metaNube = "";
+
+// Índice: el documento "meta" apunta la versión de cada libro, para leer solo los que cambian
+let conocidas = {};         // id -> versión de lo que hay en "nube"
+let sinIndice = false;      // hay que escribir el índice entero
+let generacion = 0;         // sube cada vez que este dispositivo envía algo
+const indiceValido = meta => meta?.indice === 2 && !!meta.versiones;
+const nuevaVersion = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+const firmaMeta = meta => firma({ orden: meta.orden, etiquetas: meta.etiquetas });
+
+const coleccion = () => collection(db, "usuarios", usuario.uid, "animes");
+const refMeta = () => doc(db, "usuarios", usuario.uid, "datos", "meta");
+const reglas = () => localStorage.getItem("anime_etiquetas") || "{}";
+
+// Versiones de los animes guardados en este dispositivo
+function leerCache() {
+    try {
+        const cache = JSON.parse(localStorage.getItem("anime_versiones"));
+        return cache?.uid === usuario.uid ? cache.v : {};
+    } catch {
+        return {};
+    }
+}
+function guardarCache() {
+    try { localStorage.setItem("anime_versiones", JSON.stringify({ uid: usuario.uid, v: conocidas })); }
+    catch { /* sin espacio: la próxima vez se leerá todo */ }
+}
+
+function ponerEstado(texto) {
+    estado = texto;
+    const p = document.getElementById("estadoCuenta");
+    if (p) p.textContent = texto;
+}
+
+// Lo que se sube de cada libro
+function limpiar(libro) {
+    const copia = JSON.parse(JSON.stringify(libro));
+    delete copia.buscandoPortada;
+    // Un documento admite 1 MiB: una portada enorme se queda solo en este dispositivo
+    if (JSON.stringify(copia).length > 700000) {
+        copia.caratula = null;
+        copia.portadaLocal = true;
+    }
+    return copia;
+}
+
+// Compara sin depender del orden de los campos
+const firma = o => JSON.stringify(o, (k, v) =>
+    k === "caratula" && v === null ? undefined :    // sin portada es lo mismo que no tener el campo
+    v && typeof v === "object" && !Array.isArray(v)
+        ? Object.fromEntries(Object.entries(v).sort())
+        : v);
+
+async function subir({ borrar = true } = {}) {
+    clearTimeout(temporizador);
+    temporizador = null;
+    if (!usuario || !listo) return;
+
+    const cambios = [];
+    const ids = new Set();
+    for (const libro of libros) {
+        ids.add(libro.id);
+        const datos = limpiar(libro);
+        if (firma(datos) !== firma(nube.get(libro.id))) {
+            cambios.push({ id: libro.id, datos });
+            nube.set(libro.id, datos);
+        }
+    }
+    if (borrar) {
+        for (const id of [...nube.keys()]) {
+            if (!ids.has(id)) {
+                cambios.push({ id, datos: null });
+                nube.delete(id);
+            }
+        }
+    }
+    const meta = { orden: libros.map(l => l.id), etiquetas: reglas() };
+    const metaCambia = firma(meta) !== metaNube;
+    const entero = sinIndice;
+    if (!cambios.length && !metaCambia && !entero) {
+        olvidarPendientes();
+        return;
+    }
+    metaNube = firma(meta);
+    generacion++;
+
+    // Cada libro que se envía estrena versión
+    const versiones = {};
+    for (const { id, datos } of cambios) {
+        if (datos) versiones[id] = conocidas[id] = nuevaVersion();
+        else {
+            delete conocidas[id];
+            versiones[id] = deleteField();
+        }
+    }
+    if (entero) {
+        for (const id of nube.keys()) versiones[id] = conocidas[id] ||= nuevaVersion();
+    }
+    // La marca "indice" solo se pone al escribirlo entero
+    const indice = { ...meta };
+    if (entero) indice.indice = 2;
+    if (entero || Object.keys(versiones).length) indice.versiones = versiones;
+    sinIndice = false;
+
+    ponerEstado("Guardando en la nube…");
+    try {
+        // En tandas pequeñas, para no pasar el límite de tamaño de cada envío
+        const envios = [];
+        let tanda = writeBatch(db), cuenta = 0, peso = 0;
+        for (const { id, datos } of cambios) {
+            const tam = datos ? JSON.stringify(datos).length : 100;
+            if (cuenta && (cuenta >= 400 || peso + tam > 4000000)) {
+                envios.push(tanda.commit());
+                tanda = writeBatch(db);
+                cuenta = 0;
+                peso = 0;
+            }
+            const ref = doc(coleccion(), id);
+            if (datos) tanda.set(ref, datos);
+            else tanda.delete(ref);
+            cuenta++;
+            peso += tam;
+        }
+        // Se combina, para no borrar lo que haya apuntado otro dispositivo
+        tanda.set(refMeta(), indice, { merge: true });
+        envios.push(tanda.commit());
+        await Promise.all(envios);
+        if (!temporizador) olvidarPendientes();
+        localStorage.setItem("anime_reglasSubidas", meta.etiquetas);
+        guardarCache();
+        ponerEstado("Todo sincronizado ✅");
+    } catch (err) {
+        console.error(err);
+        nube = new Map();
+        conocidas = {};
+        metaNube = "";
+        sinIndice = true;
+        ponerEstado("No se pudo guardar en la nube. Tus animes siguen en este dispositivo.");
+    }
+}
+
+window.alGuardar = () => {
+    // Se llama antes de guardar en el dispositivo. Reordenar o completar campos al
+    // abrir no es un cambio: si se marcara, un dispositivo antiguo pisaría la nube
+    const ficha = libro => {
+        const copia = normalizarLibro({ ...libro });
+        delete copia.eraPendiente;
+        return firma(JSON.parse(JSON.stringify(copia)));
+    };
+    const antes = JSON.parse(localStorage.getItem("anime_libros") || "[]");
+    const previos = new Map(antes.map(l => [l.id, ficha(l)]));
+    const actuales = new Set(libros.map(l => l.id));
+
+    const tocados = libros.filter(l => previos.get(l.id) !== ficha(l)).map(l => l.id)
+        .concat(antes.filter(l => !actuales.has(l.id)).map(l => l.id));      // borrados
+    const orden = firma(antes.map(l => l.id).filter(id => actuales.has(id))) !==
+        firma(libros.map(l => l.id).filter(id => previos.has(id)));
+    const cambianReglas = reglas() !== (localStorage.getItem("anime_reglasSubidas") || "{}");
+    if (!tocados.length && !orden && !cambianReglas) return;
+
+    const pendientes = leerPendientes() || { ids: [], orden: false, reglas: false };
+    pendientes.ids = [...new Set([...pendientes.ids, ...tocados])];
+    pendientes.orden ||= orden;
+    pendientes.reglas ||= cambianReglas;
+    localStorage.setItem("anime_pendientes", JSON.stringify(pendientes));
+
+    localStorage.setItem("anime_sinSubir", "si");
+    if (!usuario || !listo) return;
+    clearTimeout(temporizador);
+    temporizador = setTimeout(subir, 800);
+};
+
+function leerPendientes() {
+    try { return JSON.parse(localStorage.getItem("anime_pendientes")); } catch { return null; }
+}
+
+function olvidarPendientes() {
+    localStorage.removeItem("anime_sinSubir");
+    localStorage.removeItem("anime_pendientes");
+}
+
+// Pone en la estantería lo que hay en la nube
+function aplicar(remotos, meta) {
+    const locales = new Map(libros.map(l => [l.id, l]));
+    const posicion = new Map((meta?.orden || []).map((id, i) => [id, i]));
+    libros = [...remotos.values()]
+        .sort((a, b) => (posicion.get(a.id) ?? 1e9) - (posicion.get(b.id) ?? 1e9))
+        .map(remoto => {
+            const local = locales.get(remoto.id) || {};
+            const portada = remoto.portadaLocal ? local.caratula : remoto.caratula;
+            // Se conserva el mismo objeto, para no romper lo que esté abierto
+            Object.keys(local).forEach(k => delete local[k]);
+            return normalizarLibro(Object.assign(local, JSON.parse(JSON.stringify(remoto)), { caratula: portada ?? null }));
+        });
+    if (meta?.etiquetas) {
+        localStorage.setItem("anime_etiquetas", meta.etiquetas);
+        localStorage.setItem("anime_reglasSubidas", meta.etiquetas);
+    }
+    try { localStorage.setItem("anime_libros", JSON.stringify(libros)); } catch (err) { console.error(err); }
+    renderizar();
+}
+
+const ocupado = () => document.querySelector(".modal.activo, .libro.dragging");
+
+// Devuelve cómo está la nube leyendo lo menos posible
+async function leerNube(meta, todo) {
+    if (todo || !indiceValido(meta)) {
+        const docs = await getDocsFromServer(coleccion());
+        return {
+            remotos: new Map(docs.docs.map(d => [d.id, d.data()])),
+            versiones: indiceValido(meta) ? { ...meta.versiones } : {}
+        };
+    }
+
+    // Lo que ya está aquí con la misma versión no se vuelve a pedir
+    const cache = listo ? conocidas : leerCache();
+    const locales = new Map(libros.map(l => [l.id, l]));
+    const remotos = new Map();
+    const versiones = {};
+    const faltan = [];
+
+    for (const [id, version] of Object.entries(meta.versiones)) {
+        const aqui = listo ? nube.get(id) : locales.has(id) && limpiar(locales.get(id));
+        if (cache[id] === version && aqui) {
+            remotos.set(id, aqui);
+            versiones[id] = version;
+        } else {
+            faltan.push(id);
+        }
+    }
+    for (let i = 0; i < faltan.length; i += 50) {
+        const tanda = faltan.slice(i, i + 50);
+        const docs = await Promise.all(tanda.map(id => getDocFromServer(doc(coleccion(), id))));
+        docs.forEach((d, j) => {
+            if (!d.exists()) return;
+            remotos.set(tanda[j], d.data());
+            versiones[tanda[j]] = meta.versiones[tanda[j]];
+        });
+    }
+    return { remotos, versiones };
+}
+
+// Trae los cambios hechos en otro dispositivo. Devuelve false si hay que reintentar
+async function ponerAlDia(meta) {
+    const antes = generacion;
+    const { remotos, versiones } = await leerNube(meta, false);
+    if (ocupado() || temporizador || antes !== generacion) return false;
+
+    const igual = remotos.size === libros.length &&
+        libros.every((l, i) => meta.orden?.[i] === l.id && firma(limpiar(l)) === firma(remotos.get(l.id)));
+    nube = remotos;
+    conocidas = versiones;
+    metaNube = firmaMeta(meta);
+    if (!igual || meta.etiquetas !== reglas()) aplicar(remotos, meta);
+    guardarCache();
+
+    if (!indiceValido(meta)) {
+        sinIndice = true;
+        await subir();
+    }
+    return true;
+}
+
+// Solo se escucha el índice: un documento, no toda la biblioteca
+function escuchar() {
+    let meta, espera = null;            // meta sin definir: aún no ha llegado
+    let trabajando = false, pendiente = false;
+
+    const actualizar = async () => {
+        clearTimeout(espera);
+        if (meta === undefined) return;
+        if (trabajando) {
+            pendiente = true;
+            return;
+        }
+        if (listo) {
+            if (!meta) return;
+            // Con un panel abierto o cambios sin enviar, se espera un momento
+            if (ocupado() || temporizador) {
+                espera = setTimeout(actualizar, 700);
+                return;
+            }
+        }
+        trabajando = true;
+        pendiente = false;
+        try {
+            if (!listo) await primeraCarga(meta);
+            else if (!await ponerAlDia(meta)) espera = setTimeout(actualizar, 700);
+        } catch (err) {
+            console.error(err);
+            ponerEstado("No se pudo sincronizar. Comprueba la conexión y la base de datos.");
+        }
+        trabajando = false;
+        if (pendiente) actualizar();
+    };
+
+    parar = [
+        onSnapshot(refMeta(), { includeMetadataChanges: true }, s => {
+            if (s.metadata.hasPendingWrites || s.metadata.fromCache) return;
+            meta = s.exists() ? s.data() : null;
+            actualizar();
+        }, err => {
+            console.error(err);
+            ponerEstado("Sin conexión con la nube. Revisa las reglas de Firestore.");
+        }),
+        () => clearTimeout(espera)
+    ];
+}
+
+// Junta lo de este dispositivo con lo de la nube, sin pisar lo que no se ha tocado aquí
+function juntar(meta, primeraVez) {
+    const pendientes = leerPendientes();
+    const tocados = new Set(pendientes?.ids);
+    const locales = new Map(libros.map(l => [l.id, l]));
+    const deLaNube = remoto => {
+        const copia = JSON.parse(JSON.stringify(remoto));
+        if (copia.portadaLocal) copia.caratula = locales.get(copia.id)?.caratula ?? null;
+        return normalizarLibro(copia);
+    };
+
+    // Los libros de la nube, salvo los cambiados (o borrados) aquí
+    const juntos = new Map();
+    for (const [id, remoto] of nube) {
+        const local = locales.get(id);
+        if (!tocados.has(id)) juntos.set(id, deLaNube(remoto));
+        else if (local) juntos.set(id, local);
+    }
+    // Los que solo están aquí: nuevos. Si no se tocaron, es que se borraron en otro sitio
+    const clave = l => `${l.titulo}|${l.autor}`.toLowerCase().trim();
+    const enNube = new Set([...nube.values()].map(clave));
+    for (const libro of libros) {
+        if (nube.has(libro.id)) continue;
+        if (primeraVez ? !enNube.has(clave(libro)) : !pendientes || tocados.has(libro.id)) {
+            juntos.set(libro.id, libro);
+        }
+    }
+
+    // El orden de este dispositivo solo manda si se reordenó aquí
+    const ordenLocal = libros.map(l => l.id);
+    const orden = primeraVez || pendientes?.orden ? ordenLocal : meta?.orden || ordenLocal;
+    const posicion = new Map(orden.map((id, i) => [id, i]));
+    libros = [...juntos.values()].sort((a, b) => (posicion.get(a.id) ?? 1e9) - (posicion.get(b.id) ?? 1e9));
+
+    const reglasNube = JSON.parse(meta?.etiquetas || "{}");
+    const mezcla = primeraVez || pendientes?.reglas
+        ? { ...reglasNube, ...JSON.parse(reglas()) }
+        : reglasNube;
+    localStorage.setItem("anime_etiquetas", JSON.stringify(mezcla));
+    localStorage.setItem("anime_libros", JSON.stringify(libros));
+}
+
+async function primeraCarga(meta) {
+    const dueno = localStorage.getItem("anime_duenoLibros");
+    const sinSubir = localStorage.getItem("anime_sinSubir") === "si";
+
+    // Con cambios sin subir (o la primera vez) hace falta ver la nube entera para juntar
+    const { remotos, versiones } = await leerNube(meta, !dueno || (dueno === usuario.uid && sinSubir));
+    nube = remotos;
+    conocidas = versiones;
+    sinIndice = !indiceValido(meta);
+    metaNube = meta ? firmaMeta(meta) : "";
+
+    // Copia de cómo estaba este dispositivo, por si acaso
+    try { localStorage.setItem("anime_copiaAntesDeSincronizar", JSON.stringify(libros)); } catch { /* sin espacio */ }
+
+    if (!dueno || (dueno === usuario.uid && sinSubir)) {
+        juntar(meta, !dueno);
+        listo = true;
+        renderizar();
+        await subir();
+    } else {
+        // La nube manda (también si este dispositivo tenía los animes de otra cuenta)
+        if (meta || dueno !== usuario.uid) aplicar(nube, meta);
+        listo = true;
+        olvidarPendientes();
+        if (sinIndice) await subir();
+    }
+
+    guardarCache();
+    localStorage.setItem("anime_duenoLibros", usuario.uid);
+    ponerEstado("Todo sincronizado ✅");
+}
+
+async function entrar() {
+    try {
+        await signInWithPopup(auth, new GoogleAuthProvider());
+    } catch (err) {
+        console.error(err);
+        ponerEstado(location.protocol === "file:"
+            ? "Inicia sesión desde la web publicada, no desde el archivo."
+            : `No se pudo iniciar sesión (${err.code || "error"})`);
+    }
+}
+
+window.seccionCuenta = (seccion, boton, crear) => {
+    const caja = usuario
+        ? seccion("☁ Tu cuenta", `Sesión iniciada como ${usuario.email}`,
+            boton("Cerrar sesión", async () => {
+                await subir();
+                await signOut(auth);
+                cerrarInfo();
+            }))
+        : seccion("☁ Tu cuenta", "Inicia sesión para ver tus animes desde cualquier sitio.",
+            boton("Entrar con Google", entrar));
+    const p = crear("p", estado, "ajuste-estado");
+    p.id = "estadoCuenta";
+    p.setAttribute("role", "status");
+    caja.append(p);
+};
+
+onAuthStateChanged(auth, async user => {
+    parar.forEach(f => f());
+    parar = [];
+    listo = false;
+    nube = new Map();
+    conocidas = {};
+    sinIndice = false;
+    usuario = user;
+    ponerEstado("");
+
+    // Si Ajustes está abierto, se repinta con la sesión nueva
+    if (document.getElementById("info").classList.contains("activo") &&
+        document.getElementById("infoTitulo").textContent.includes("Ajustes")) abrirAjustes();
+
+    if (user) {
+        ponerEstado("Sincronizando…");
+        escuchar();
+    }
+});
+</script>
+<script>
+if ("serviceWorker" in navigator && location.protocol === "https:" || location.hostname === "localhost") {
+    navigator.serviceWorker?.register("sw.js");
+}
+</script>
+<script>
+// 💿 Al editar un anime, entra un CD en el lector y después aparecen los datos
+(function () {
+    const modal = document.getElementById("modal");
+    const caja = modal.querySelector(".modal-content");
+    let abierto = false, reloj;
+    function quitar() {
+        clearTimeout(reloj);
+        caja.classList.remove("cargando");
+        caja.querySelector(".lector")?.remove();
+    }
+    new MutationObserver(() => {
+        const ahora = modal.classList.contains("activo");
+        if (ahora === abierto) return;
+        abierto = ahora;
+        quitar();
+        if (!ahora || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        if (!document.getElementById("modalTitulo").textContent.includes("Editar")) return;
+
+        const lector = document.createElement("div");
+        lector.className = "lector";
+        lector.innerHTML = '<div class="lector-hueco"><div class="lector-cd"></div></div><div class="lector-ranura"></div><p role="status">Leyendo disco…</p>';
+        const cd = lector.querySelector(".lector-cd");
+        const portada = borrador?.caratula;
+        if (portada) cd.style.backgroundImage = `url("${portada}")`;
+        lector.onclick = quitar;    // un toque salta la animación
+        caja.classList.add("cargando");
+        caja.append(lector);
+        cd.animate([
+            { transform: "translateY(-40px) rotate(0deg)", opacity: 0 },
+            { transform: "translateY(0) rotate(360deg)", opacity: 1, offset: 0.45 },
+            { transform: "translateY(200px) rotate(720deg)", opacity: 1 }
+        ], { duration: 1400, easing: "ease-in", fill: "forwards" });
+        reloj = setTimeout(quitar, 1650);
+    }).observe(modal, { attributes: true, attributeFilter: ["class"] });
+})();
+</script>
+</body>
+</html>
