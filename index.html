@@ -12,7 +12,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Pacifico&display=swap" rel="stylesheet">
 
-<link href="https://fonts.googleapis.com/css2?family=Monoton&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Monoton&family=Righteous&display=swap" rel="stylesheet">
 
 <style>
 body {
@@ -1169,7 +1169,7 @@ body h2, body.noche h2, #saludo { color: #7ff3ff; }
 body, body.noche { background: radial-gradient(circle at 50% 0,var(--cielo),var(--fondo) 60%) fixed !important; color:var(--texto) !important;  }
 h1,h2,h3,h4,summary,label,.switch-favorito span { color:var(--cian) !important; text-shadow:0 0 8px var(--halo) !important; }
 body h1 { color:var(--titulo) !important; text-shadow:0 0 6px var(--rosa),0 0 24px var(--rosa) !important; }
-.cabecera path { stroke:var(--rosa) !important; filter:drop-shadow(0 0 5px var(--rosa)); }
+.cabecera path { stroke:var(--rosa); filter:drop-shadow(0 0 5px var(--rosa)); }
 .estadistica, .estanteria, .balda, .modal-content, #info > *, #carrusel > *, #barraSeleccion, .sugerencia {
   background:var(--panel) !important; color:var(--texto) !important; border:2px solid var(--lila) !important;
   box-shadow:0 0 14px rgba(166,107,255,.65), inset 0 0 14px rgba(166,107,255,.2) !important; }
@@ -1245,6 +1245,55 @@ body:not(.noche) .libro.es-favorito { border-color:var(--rosa); box-shadow:0 0 8
 .ruleta-marco { box-shadow:0 0 12px #22e8ff, 0 0 30px #ff2ea6 !important; }
 .ruleta-flecha { border-top-color:#fff !important; filter:drop-shadow(0 0 6px #ff2ea6) !important; }
 .boton-ruleta .signo { background:var(--rosa) !important; color:#fff !important; box-shadow:0 0 8px var(--rosa); }
+/* NEÓN RETRO 80s */
+body, body.noche { background:linear-gradient(to bottom,#0b0718 0,#2a0b55 55%,#6b0f6e 80%,#14062b 100%) fixed !important; }
+body:not(.noche) { background:linear-gradient(to bottom,#bfefff 0,#ffd9f2 60%,#ffe9b8 100%) fixed !important; }
+html::before { content:""; position:fixed; left:-50%; right:-50%; bottom:0; height:38vh; z-index:-1; pointer-events:none;
+  background:repeating-linear-gradient(90deg,var(--reja) 0 2px,transparent 2px 60px), repeating-linear-gradient(0deg,var(--reja) 0 2px,transparent 2px 36px);
+  transform:perspective(320px) rotateX(58deg); transform-origin:bottom; -webkit-mask-image:linear-gradient(transparent,#000 60%); mask-image:linear-gradient(transparent,#000 60%); }
+html { --reja:rgba(255,46,166,.6); }
+html::after { content:""; position:fixed; inset:0; z-index:9999; pointer-events:none;
+  background:repeating-linear-gradient(0deg,rgba(0,0,0,.07) 0 1px,transparent 1px 4px); }
+h2, h3, h4, summary, button, label, #saludo, .estadistica, .ruleta-nombre { font-family:'Righteous', sans-serif !important; letter-spacing:.6px; }
+button { border-radius:6px !important; text-transform:uppercase; font-size:.92em; }
+.modal-content, .estanteria, .estadistica { border-radius:8px !important; outline:1px solid var(--rosa); outline-offset:3px; }
+body.noche h1 { color:#fff !important; text-shadow:0 0 4px #fff,0 0 12px var(--rosa),0 0 28px var(--rosa),3px 3px 0 #5b1f9e !important; }
+body:not(.noche) h1 { text-shadow:3px 3px 0 #22e8ff !important; }
+/* la línea del título: se enciende como un tubo de neón y cambia de color */
+.cabecera .trazo path { stroke-dasharray:none; animation:encender 1.6s .3s steps(1,end) both, tubo 4s 1.9s ease-in-out infinite; }
+@keyframes encender { 0%,14%,30%,52% { opacity:.1; } 8%,22%,40%,62%,100% { opacity:1; } }
+@keyframes tubo {
+  0%,100% { stroke:#ff2ea6; filter:drop-shadow(0 0 3px #ff2ea6) drop-shadow(0 0 9px #ff2ea6); }
+  50% { stroke:#22e8ff; filter:drop-shadow(0 0 3px #22e8ff) drop-shadow(0 0 9px #22e8ff); } }
+@media (prefers-reduced-motion: reduce) { .cabecera .trazo path { animation:none; } }
+/* rótulo: marco de neón alrededor y parpadeo ocasional del título */
+.cabecera .trazo { display:none; }
+.cabecera .rotulo { padding:10px 22px; border:3px solid #ff2ea6; border-radius:18px;
+  box-shadow:0 0 6px #ff2ea6, 0 0 18px #ff2ea6, inset 0 0 12px #ff2ea6; }
+@keyframes marco {
+  0%,100% { border-color:#ff2ea6; box-shadow:0 0 6px #ff2ea6, 0 0 18px #ff2ea6, inset 0 0 12px #ff2ea6; }
+  50% { border-color:#22e8ff; box-shadow:0 0 6px #22e8ff, 0 0 18px #22e8ff, inset 0 0 12px #22e8ff; } }
+.cabecera h1 { animation:parpadeo 9s 3s linear infinite; }
+@keyframes parpadeo { 0%,90%,93%,96%,100% { opacity:1; } 91.5% { opacity:.25; } 94.5% { opacity:.45; } }
+@media (prefers-reduced-motion: reduce) { .cabecera .rotulo, .cabecera h1 { animation:none; } }
+/* solo parpadean algunas letras */
+.cabecera h1 { animation:none; }
+.cabecera h1 .falla { text-shadow:inherit; animation:parpadeo 7s 2.5s linear infinite; }
+.cabecera h1 .f2 { animation-duration:11s; animation-delay:5s; }
+.cabecera h1 .f3 { animation-duration:13s; animation-delay:8s; }
+@media (prefers-reduced-motion: reduce) { .cabecera h1 .falla { animation:none; } }
+/* disco pequeño en el borde superior: no tapa la ficha */
+#modal .modal-content .lector { inset:auto; top:0; left:calc(50% - 50px); width:100px; height:66px; min-height:0; pointer-events:none; }
+#modal .lector .lector-hueco { height:56px; }
+#modal .lector .lector-cd { left:26px; bottom:4px; width:48px; height:48px; box-shadow:0 0 8px var(--cian); }
+#modal .lector .lector-cd::after { inset:18px; border-width:2px; }
+#modal .lector .lector-ranura { top:56px; left:16px; width:68px; height:5px; }
+/* disco grande que entra en la ranura bajo el título */
+#modal .modal-content .lector { inset:auto; left:calc(50% - 110px); top:0; width:220px; overflow:hidden; }
+#modal .lector .lector-hueco { top:0; }
+#modal .lector .lector-cd { left:25px; bottom:0; width:170px; height:170px; }
+#modal .lector .lector-cd::after { inset:66px; border-width:6px; }
+#modal .lector .lector-ranura { left:5px; width:210px; height:8px; }
 </style>
 </head>
 
@@ -1252,7 +1301,7 @@ body:not(.noche) .libro.es-favorito { border-color:var(--rosa); box-shadow:0 0 8
 
 <header class="cabecera">
     <div class="rotulo">
-        <h1>Mi Videoclub</h1>
+        <h1 aria-label="Mi Videoclub">M<span class="falla">i</span> Vid<span class="falla f2">e</span>ocl<span class="falla f3">u</span>b</h1>
         <svg class="trazo" viewBox="0 0 300 20" preserveAspectRatio="none" aria-hidden="true">
             <path pathLength="1" d="M6 13 C 70 3, 120 19, 180 10 S 270 6, 294 9"/>
         </svg>
@@ -4565,39 +4614,58 @@ if ("serviceWorker" in navigator && location.protocol === "https:" || location.h
 }
 </script>
 <script>
-// 💿 Al editar un anime, entra un CD en el lector y después aparecen los datos
+// 💿 Al editar: el disco baja hasta una ranura bajo el título y luego aparece «Editar anime»
 (function () {
     const modal = document.getElementById("modal");
     const caja = modal.querySelector(".modal-content");
-    let abierto = false, reloj;
+    const titulo = document.getElementById("modalTitulo");
+    let abierto = false, relojes = [];
     function quitar() {
-        clearTimeout(reloj);
-        caja.classList.remove("cargando");
+        relojes.forEach(clearTimeout);
+        relojes = [];
         caja.querySelector(".lector")?.remove();
+        titulo.style.opacity = "";
     }
-    new MutationObserver(() => {
-        const ahora = modal.classList.contains("activo");
-        if (ahora === abierto) return;
-        abierto = ahora;
-        quitar();
-        if (!ahora || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-        if (!document.getElementById("modalTitulo").textContent.includes("Editar")) return;
+    function meterDisco() {
+        const c = caja.getBoundingClientRect(), t = titulo.getBoundingClientRect();
+        const ranuraY = Math.max(t.bottom - c.top, 70);
+        const lado = 170;
 
         const lector = document.createElement("div");
         lector.className = "lector";
-        lector.innerHTML = '<div class="lector-hueco"><div class="lector-cd"></div></div><div class="lector-ranura"></div><p role="status">Leyendo disco…</p>';
+        lector.setAttribute("aria-hidden", "true");
+        lector.innerHTML = '<div class="lector-hueco"><div class="lector-cd"></div></div><div class="lector-ranura"></div>';
+        lector.style.height = `${ranuraY + 14}px`;
+        lector.querySelector(".lector-hueco").style.height = `${ranuraY}px`;
+        lector.querySelector(".lector-ranura").style.top = `${ranuraY}px`;
         const cd = lector.querySelector(".lector-cd");
-        const portada = borrador?.caratula;
-        if (portada) cd.style.backgroundImage = `url("${portada}")`;
-        lector.onclick = quitar;    // un toque salta la animación
-        caja.classList.add("cargando");
+        if (borrador?.caratula) cd.style.backgroundImage = `url("${borrador.caratula}")`;
         caja.append(lector);
+
         cd.animate([
-            { transform: "translateY(-40px) rotate(0deg)", opacity: 0 },
-            { transform: "translateY(0) rotate(360deg)", opacity: 1, offset: 0.45 },
-            { transform: "translateY(200px) rotate(720deg)", opacity: 1 }
-        ], { duration: 1400, easing: "ease-in", fill: "forwards" });
-        reloj = setTimeout(quitar, 1650);
+            { transform: `translateY(${-ranuraY}px) rotate(0deg)` },
+            { transform: "translateY(0) rotate(300deg)", offset: 0.45 },
+            { transform: `translateY(${lado + 10}px) rotate(640deg)` }
+        ], { duration: 1500, easing: "ease-in-out", fill: "both" });
+        lector.querySelector(".lector-ranura").animate(
+            [{ opacity: 0 }, { opacity: 1, offset: 0.15 }, { opacity: 1, offset: 0.8 }, { opacity: 0 }],
+            { duration: 1900, fill: "both" });
+
+        relojes.push(setTimeout(() => {      // disco dentro y ranura apagada: sale el título
+            lector.remove();
+            titulo.style.opacity = "";
+            titulo.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 500 });
+        }, 1900));
+    }
+    new MutationObserver(() => {
+        const activo = modal.classList.contains("activo");
+        if (activo === abierto) return;
+        abierto = activo;
+        quitar();
+        if (!activo || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        if (!titulo.textContent.includes("Editar")) return;
+        titulo.style.opacity = "0";
+        relojes.push(setTimeout(meterDisco, 420));    // espera a que el modal termine de abrirse
     }).observe(modal, { attributes: true, attributeFilter: ["class"] });
 })();
 </script>
