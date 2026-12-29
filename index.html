@@ -1328,6 +1328,14 @@ html, body { max-width:100%; overflow-x:clip; }
 /* el marco se ajusta al título y nunca lo corta */
 body .cabecera .rotulo { display:table; width:auto; max-width:calc(100% - 16px); margin:12px auto !important; justify-self:center; grid-column:1 / -1; position:static; padding:8px 20px; overflow:visible; }
 body .cabecera h1 { font-size:clamp(20px,7.4vw,52px) !important; white-space:nowrap; letter-spacing:0 !important; margin:0; padding:0 2px; width:auto; overflow:visible; }
+/* progreso sutil bajo la carita, solo en los que estás viendo */
+.libro .progreso { position:absolute; left:6px; right:6px; bottom:3px; height:3px; border-radius:3px; z-index:3; pointer-events:none;
+  background:linear-gradient(to right, #22e8ff var(--visto), rgba(255,255,255,.35) var(--visto)); box-shadow:0 0 3px rgba(0,0,0,.6); }
+.libro.con-progreso .cara-lomo { bottom:9px; }
+/* la parte vista, en neón */
+.libro .progreso { background:rgba(255,255,255,.3); box-shadow:none; }
+.libro .progreso::before { content:""; position:absolute; left:0; top:0; bottom:0; width:var(--visto); border-radius:3px;
+  background:#c9fbff; box-shadow:0 0 3px #22e8ff, 0 0 7px #22e8ff, 0 0 11px #22e8ff; }
 </style>
 </head>
 
@@ -3553,6 +3561,12 @@ function renderizar() {
                 div.className = "libro";
                 if (libro.estado === "Abandonado") div.classList.add("es-abandonado");
                 if (libro.favorito) div.classList.add("es-favorito");
+                if (libro.estado === "Viendo" && libro.capitulos > 0) {
+                    const barra = crear("span", "", "progreso");
+                    barra.style.setProperty("--visto", Math.min(100, 100 * (libro.capitulosVistos || 0) / libro.capitulos) + "%");
+                    div.appendChild(barra);
+                    div.classList.add("con-progreso");
+                }
 
                 div.style.background = libro.color;
 
