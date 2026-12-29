@@ -1306,6 +1306,25 @@ body, body *:not(h1):not(h1 *):not(#modalTitulo), body input::placeholder, body 
 #modal .modal-body .capitulos button { height:50px; padding:0 18px; margin:6px 0 0; }
 /* abandonados: la caja en blanco y negro, también si es favorita */
 .libro.es-abandonado, .libro.es-abandonado:hover { filter:grayscale(1) brightness(.75) !important; }
+/* desplegable de etiquetas */
+#desplegableEtiquetas { width:min(420px,92%); margin:12px auto 0; border:2px solid var(--lila); border-radius:10px; background:var(--panel); }
+#desplegableEtiquetas summary { cursor:pointer; padding:10px 14px; text-align:center; }
+#desplegableEtiquetas #filtroEtiquetas { margin:0; padding:8px 10px 12px; max-height:220px; overflow-y:auto; scrollbar-width:thin; }
+/* móvil: nada se sale de la pantalla */
+html, body { max-width:100%; overflow-x:clip; }
+*, *::before, *::after { box-sizing:border-box; }
+@media (max-width:600px) {
+  .cabecera-balda { flex-wrap:wrap !important; justify-content:center !important; padding:0 8px !important; gap:8px !important; }
+  .cabecera-balda .boton-ruleta { white-space:normal !important; max-width:100%; }
+  body h1 { font-size:clamp(24px,8vw,40px) !important; letter-spacing:0 !important; }
+  .cabecera .rotulo { max-width:94%; margin-left:auto; margin-right:auto; padding:8px 10px; }
+  button { max-width:100%; letter-spacing:0; }
+  .modal-content button { font-size:.85em; padding-left:10px; padding-right:10px; }
+  #modal .modal-content { width:96vw !important; max-width:96vw !important; }
+  .libro .tooltip { display:none !important; }
+}
+/* móvil: el aviso de copia va en la página, sin tapar el título ni los botones */
+@media (max-width:600px) { body #avisoCopia.aviso { position:static !important; transform:none !important; translate:none !important; width:auto; max-width:100%; margin:8px auto; animation:none; } }
 </style>
 </head>
 
@@ -1360,7 +1379,7 @@ body, body *:not(h1):not(h1 *):not(#modalTitulo), body input::placeholder, body 
     <label><input type="checkbox" id="soloFavoritos"> Solo favoritos</label>
 </div>
 </div>
-<div id="filtroEtiquetas" aria-label="Filtrar por etiqueta"></div>
+<details id="desplegableEtiquetas" hidden><summary>Etiquetas</summary><div id="filtroEtiquetas" aria-label="Filtrar por etiqueta"></div></details>
 <div id="estanteria"></div>
 </div>
 
@@ -3354,8 +3373,11 @@ function pintarFiltroEtiquetas() {
     const usos = n => libros.filter(l => l.etiquetas?.includes(n)).length;
     const ordenadas = [...nombres].sort((a, b) =>
         etiquetasFiltro.has(b) - etiquetasFiltro.has(a) || usos(b) - usos(a));
-    const limite = Math.max(MAX_ETIQUETAS, etiquetasFiltro.size);
-    const visibles = verTodasEtiquetas ? ordenadas : ordenadas.slice(0, limite);
+    const limite = Infinity;
+    const visibles = nombres;    // todas, en orden alfabético, dentro del desplegable
+    const desplegable = document.getElementById("desplegableEtiquetas");
+    desplegable.hidden = !nombres.length;
+    desplegable.querySelector("summary").textContent = etiquetasFiltro.size ? `Etiquetas (${etiquetasFiltro.size})` : "Etiquetas";
 
     const crearChip = (texto, alPulsar) => {
         const chip = crear("button", texto, "chip-filtro");
@@ -3611,7 +3633,6 @@ function renderizar() {
                 }
 
                 if (libro.estado) tooltip.append(" · " + libro.estado);
-                if (libro.etiquetas?.length) tooltip.append(" · " + libro.etiquetas.join(", "));
 
                 div.appendChild(tooltip);
 
@@ -3729,7 +3750,7 @@ function agregarLibro() {
     document.getElementById("favorito").checked = false;
     document.getElementById("modalNotas").value = "";
     document.getElementById("modalNotas2").value = "";
-    document.getElementById("modalEstado").value = "Visto";
+    document.getElementById("modalEstado").value = "Pendiente";
     ponerCapitulos(0, 0);
     ponerEtiquetas([]);
 
