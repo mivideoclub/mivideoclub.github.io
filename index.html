@@ -1336,6 +1336,12 @@ body .cabecera h1 { font-size:clamp(20px,7.4vw,52px) !important; white-space:now
 .libro .progreso { background:rgba(255,255,255,.3); box-shadow:none; }
 .libro .progreso::before { content:""; position:absolute; left:0; top:0; bottom:0; width:var(--visto); border-radius:3px;
   background:#c9fbff; box-shadow:0 0 3px #22e8ff, 0 0 7px #22e8ff, 0 0 11px #22e8ff; }
+/* barra del color elegido para la caja, en neón (sobre carril oscuro para que se distinga) */
+.libro .progreso { background:rgba(0,0,0,.55); }
+.libro .progreso::before { background:color-mix(in srgb, var(--color) 60%, white);
+  box-shadow:0 0 3px var(--color), 0 0 7px var(--color), 0 0 11px var(--color); }
+.sin-barra .libro .progreso { display:none; }
+.sin-barra .libro.con-progreso .cara-lomo { bottom:5px; }
 </style>
 </head>
 
@@ -1855,6 +1861,22 @@ function abrirAjustes() {
     control.append(casilla, crear("span", "", "slider"));
     fila.append(rotulo, control);
     vista.append(fila);
+
+    // Interruptor para la barrita de capítulos
+    const filaBarra = crear("div", "", "ajuste-interruptor");
+    const rotuloBarra = crear("span", "Mostrar la barrita de capítulos");
+    const controlBarra = crear("label", "", "switch");
+    const casillaBarra = crear("input");
+    casillaBarra.type = "checkbox";
+    casillaBarra.checked = !document.body.classList.contains("sin-barra");
+    casillaBarra.setAttribute("aria-label", rotuloBarra.textContent);
+    casillaBarra.onchange = () => {
+        document.body.classList.toggle("sin-barra", !casillaBarra.checked);
+        recordar("anime_verBarra", casillaBarra.checked ? "si" : "no");
+    };
+    controlBarra.append(casillaBarra, crear("span", "", "slider"));
+    filaBarra.append(rotuloBarra, controlBarra);
+    vista.append(filaBarra);
 
     const etiquetas = nombresEtiquetas().map(n => boton(n, () => abrirEtiqueta(n)));
     seccion("🏷 Etiquetas",
@@ -2849,6 +2871,7 @@ try {
     if (localStorage.getItem("anime_modoNoche") === "si") document.body.classList.add("noche");
     if (localStorage.getItem("anime_vistaLibros") === "lomos") document.body.classList.add("lomos");
     if (localStorage.getItem("anime_verCaras") === "no") document.body.classList.add("sin-caras");
+    if (localStorage.getItem("anime_verBarra") === "no") document.body.classList.add("sin-barra");
 } catch { /* sin almacenamiento: se queda de día */ }
 
 // =====================================================
@@ -3563,6 +3586,7 @@ function renderizar() {
                 if (libro.favorito) div.classList.add("es-favorito");
                 if (libro.estado === "Viendo" && libro.capitulos > 0) {
                     const barra = crear("span", "", "progreso");
+                    barra.style.setProperty("--color", libro.color);
                     barra.style.setProperty("--visto", Math.min(100, 100 * (libro.capitulosVistos || 0) / libro.capitulos) + "%");
                     div.appendChild(barra);
                     div.classList.add("con-progreso");
